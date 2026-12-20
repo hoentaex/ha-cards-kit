@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 (2026-12-20)
+
+- **Soft motion** (`animation`) for the KPI and the gauge tile, off by default and set per card:
+  - **Values glide:** number, bar and arc run to a new value instead of jumping.
+  - **An effect behind the content**, in the tile's color and livelier with the value: flow (power, data rate), cells
+    (energy), sun (solar power, brightness), level (battery, tank), warmth, snow (below 3 °C), drops (humidity), rain,
+    wind, bubbles (CO₂, gas), dust and glow. `effect: auto` picks the one that fits the entity.
+  - `intensity` (`subtle`, `normal`, `strong`), `when: alert` (only on warning or critical), `values: false`. New
+    group "Animation" in both editors.
+  - Stands still with the device's "reduce motion" setting, off screen and for missing values.
+- Tiles update in place instead of being rebuilt with every new value.
+
 ## 0.3.0 (2026-11-22)
 
 - **KPI tile: trend line** (`trend`), like the trend graph of Home Assistant's tile card but with its own color:

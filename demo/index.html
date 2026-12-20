@@ -40,6 +40,7 @@
     <div class="bar">
       <label><input type="checkbox" id="cpuOff" /> Störfall (CPU weg, hohe Last)</label>
       <label>Sprache <select id="lang"><option>de</option><option>en</option></select></label>
+      <label>Animation: Werte niedrig <input type="range" id="level" min="0" max="100" value="62" /> hoch</label>
     </div>
     <div class="cols">
       <div class="col light" id="light"></div>
@@ -47,7 +48,7 @@
     </div>
     <script type="module">
       import { MDI } from "./icons.js";
-      import { GAUGE_SECTIONS, makeHass, SECTIONS } from "./mock.js";
+      import { GAUGE_SECTIONS, makeHass, MOTION_SECTIONS, SECTIONS } from "./mock.js";
 
       // Stand-ins for Home Assistant's ha-card and ha-state-icon.
       customElements.define(
@@ -79,7 +80,7 @@
       $("cpuOff").checked = q.get("cpuOff") === "1";
       const cards = [];
       for (const theme of ["light", "dark"]) {
-        for (const [group, list] of [["kpi", SECTIONS], ["gauge", GAUGE_SECTIONS]]) {
+        for (const [group, list] of [["kpi", SECTIONS], ["gauge", GAUGE_SECTIONS], ["motion", MOTION_SECTIONS]]) {
         const box = document.createElement("div");
         box.className = "group";
         box.dataset.group = group;
@@ -102,11 +103,12 @@
         }
       }
       const update = () => {
-        const hass = makeHass({ lang: $("lang").value, cpuOff: $("cpuOff").checked });
+        const hass = makeHass({ lang: $("lang").value, cpuOff: $("cpuOff").checked, level: $("level").value / 100 });
         for (const c of cards) c.hass = hass;
       };
       $("lang").onchange = update;
       $("cpuOff").onchange = update;
+      $("level").oninput = update;
       update();
       document.addEventListener("hass-action", (ev) => console.log("hass-action", ev.detail));
     </script>

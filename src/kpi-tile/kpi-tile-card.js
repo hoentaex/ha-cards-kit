@@ -1,6 +1,9 @@
 // custom:kpi-tile-card – one KPI as one card: icon, name, the value large, a sub line and a bar or a trend line.
 import { computeTile, rowsOf, tileHTML } from "./tile.js";
 import { historyPoints, historyRequest, mergePoints, trendConfig, trendPath, trendSVG } from "./trend.js";
+import { Motion } from "../motion/layer.js";
+import { patch } from "../motion/patch.js";
+import { MOTION_STYLE } from "../motion/styles.js";
 import { STYLE } from "./styles.js";
 import "./editor.js";
 
@@ -68,12 +71,14 @@ export class KpiTileCard extends HTMLElement {
       this._timer = setInterval(() => {
         if (this._config?.subline?.last_changed || this._trendKey) this._render();
       }, 60_000);
+    this._motion?.connect();
     this._syncTrend();
   }
 
   disconnectedCallback() {
     clearInterval(this._timer);
     this._timer = null;
+    this._motion?.disconnect();
     this._syncTrend();
   }
 
@@ -143,10 +148,13 @@ export class KpiTileCard extends HTMLElement {
     if (!this._config || !this._hass) return;
     const t = computeTile(this._config, this._hass);
     const act = !t.na && this._tap().action !== "none";
-    const cls = [`r${t.rows}`, t.level, t.na ? "na" : "", act ? "act" : ""].filter(Boolean).join(" ");
+    const cls = [`r${t.rows}`, t.level, t.trend ? "trend" : "", t.na ? "na" : "", act ? "act" : ""]
+      .filter(Boolean)
+      .join(" ");
     if (!this._card) {
-      this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card></ha-card>`;
+      this.shadowRoot.innerHTML = `<style>${STYLE}${MOTION_STYLE}</style><ha-card></ha-card>`;
       this._card = this.shadowRoot.querySelector("ha-card");
+      this._motion = new Motion(this._card, ".kv");
       this._card.addEventListener("click", () => this._action());
       this._card.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter" || ev.key === " ") {
@@ -157,7 +165,7 @@ export class KpiTileCard extends HTMLElement {
     }
     this._card.className = cls;
     this._card.style.setProperty("--c", t.color);
-    this._card.innerHTML = tileHTML(t);
+    patch(this._card, tileHTML(t));
     if (act) {
       this._card.setAttribute("tabindex", "0");
       this._card.setAttribute("role", "button");
@@ -170,9 +178,11 @@ export class KpiTileCard extends HTMLElement {
     this._icon.hass = this._hass;
     this._icon.stateObj = t.stateObj;
     this._icon.icon = t.icon || undefined;
-    this._card.querySelector(".ki").append(this._icon);
+    const ki = this._card.querySelector(".ki");
+    if (this._icon.parentNode !== ki) ki.append(this._icon);
     const kt = this._card.querySelector(".kt");
     if (kt) kt.innerHTML = trendSVG(trendPath(this._points, t.trend));
+    this._motion.update(this._config, this._hass, t);
   }
 
   /** Tap: handed to Home Assistant's action handling (more-info by default, navigate, perform-action, …). */

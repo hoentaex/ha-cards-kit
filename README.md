@@ -80,6 +80,7 @@ In der Masonry-Ansicht ist jede Kachel so breit wie die Spalte; nebeneinander ge
 | `bar` | – | `{ percent: true }` oder `{ min, max }`; dazu `marker`. `min`, `max`, `marker` auch als Entity |
 | `trend` | – | Trendlinie statt Balken: `{ hours_to_show, color, detail }` oder `true`. Standard 24 h, Kachelfarbe, `detail: true` (aus: ein Punkt je Stunde) |
 | `warn`, `bad` | – | `{ above: x }` oder `{ below: x }`, `x` auch als Entity. Färbt die Kachel gelb bzw. rot |
+| `animation` | – | Sanfte Bewegung, siehe [Animation](#animation-beide-kacheln) |
 | `tap_action` | `more-info` | Aktionen von Home Assistant |
 
 ```yaml
@@ -141,6 +142,7 @@ Abschnitte-Ansicht; Farben, Schwellen, Tippen und fehlende Werte verhalten sich 
 | `marker` | – | Strich auf dem Bogen (Zahl oder Entity) |
 | `subline` | – | wie bei der KPI-Kachel; nur Normal ab 3 Reihen |
 | `warn`, `bad` | – | `{ above: x }` oder `{ below: x }`, `x` auch als Entity |
+| `animation` | – | Sanfte Bewegung, siehe [Animation](#animation-beide-kacheln) |
 | `tap_action` | `more-info` | Aktionen von Home Assistant |
 
 ```yaml
@@ -155,6 +157,49 @@ bad: { below: 15 }
 grid_options:
   columns: 6
   rows: 3
+```
+
+### Animation (beide Kacheln)
+
+Sanfte Bewegung, je Kachel einschaltbar (Editor: Gruppe „Animation“). Ohne `animation` steht alles still.
+
+- **Werte gleiten:** Zahl, Balken und Bogen laufen zum neuen Wert, statt zu springen.
+- **Effekt im Hintergrund:** in der Kachelfarbe, hinter dem Text, mit dem Wert lebhafter. Bei Warnung oder kritisch
+  färbt er sich mit.
+
+| Hell | Dunkel |
+|---|---|
+| <img src="screenshots/motion-light.png" alt="Kacheln mit Effekten im Hintergrund, helles Theme" width="420"> | <img src="screenshots/motion-dark.png" alt="Kacheln mit Effekten im Hintergrund, dunkles Theme" width="420"> |
+
+| Option | Standard | Bedeutung |
+|---|---|---|
+| `effect` | `auto` | `auto`, `none` (nur gleitende Werte) oder fest einer aus der nächsten Tabelle |
+| `intensity` | `subtle` | `subtle`, `normal`, `strong` |
+| `when` | `always` | `always` oder `alert`: Effekt nur bei Warnung oder kritisch |
+| `values` | `true` | Zahl, Balken und Bogen gleiten |
+
+| Effekt | Automatisch bei | Verhalten |
+|---|---|---|
+| `flow` | Leistung, Strom, Datenrate | Licht gleitet an Linien entlang, bei negativen Werten rückwärts |
+| `cells` | Energie (kWh) | Zellen füllen sich wie der Balken; ohne `max` nur ein Schimmer |
+| `sun` | Leistung mit Solar-Icon, Helligkeit | Sonne mit atmendem Schein, größer mit dem Wert, bei 0 keine |
+| `level` | Batterie, Tank | Flüssigkeit auf der echten Füllhöhe; braucht % oder `max` |
+| `warmth` / `snow` | Temperatur ab / unter 3 °C | aufsteigende Schlieren / Schnee |
+| `drops`, `rain`, `wind` | Luftfeuchte, Niederschlag, Wind | Tropfen, Regen, Windschlieren |
+| `bubbles`, `dust` | CO₂ und Gas, Feinstaub | Blasen, Staub |
+| `glow` | alles andere | langsames Leuchten |
+
+Mit einem Bereich (`bar: { max }`, beim Bogen `max`) folgt der Effekt dem Wert am genauesten. Ist am Gerät
+„Bewegung reduzieren“ eingestellt, bewegt sich nichts. Außerhalb des Bildschirms pausieren die Effekte.
+
+```yaml
+type: custom:kpi-tile-card
+entity: sensor.pv_leistung
+icon: mdi:solar-power
+bar: { max: 10 }
+animation:
+  effect: auto
+  intensity: subtle
 ```
 
 ---
@@ -215,6 +260,20 @@ with the same colors, thresholds, tap action and missing-value behaviour.
 
 Options: `entity`, `layout`, `name`, `icon`, `unit`, `digits`, `color`, `icon_background` (default `true`), `min`,
 `max`, `marker`, `subline` (normal layout from 3 rows), `warn`, `bad`, `tap_action` – see the German table above.
+
+### Animation (both tiles)
+
+Soft motion, switched on per tile with `animation` (editor: group "Animation"); without it nothing moves. Number,
+bar and arc **glide** to a new value, and an **effect** behind the content, in the tile's color, gets livelier with
+the value.
+
+- `effect`: `auto` (default, fits the entity), `none` (gliding values only) or one of `flow` (power, data rate;
+  backwards below 0), `cells` (energy), `sun` (power with a solar icon, brightness), `level` (battery, tank; needs %
+  or a `max`), `warmth`, `snow` (below 3 °C), `drops` (humidity), `rain`, `wind`, `bubbles` (CO₂, gas), `dust`, `glow`.
+- `intensity`: `subtle` (default), `normal`, `strong`. `when`: `always` (default) or `alert` (only on warning or
+  critical). `values: false` turns the gliding off.
+
+Nothing moves with the device's "reduce motion" setting; effects pause off screen.
 
 ## Development
 

@@ -1,5 +1,5 @@
 // Renders the demo page at a fixed time (20 Nov 2026, 19:00 Berlin) and saves the README screenshots: the three demo
-// sections in light and dark, and the Proxmox section with an unavailable CPU sensor.
+// sections in light and dark, the Proxmox section with an unavailable CPU sensor, and the animation section.
 // Usage: npm run screenshots
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -49,6 +49,17 @@ try {
       console.log(`saved screenshots/gauges-${theme}.png`);
     }
     await page.close();
+  }
+  // The animation section: no fixed clock, the effects need a moment to spread.
+  const page = await browser.newPage({ viewport: { width: 1100, height: 1000 }, deviceScaleFactor: 2 });
+  page.on("pageerror", (err) => console.error("page error:", err.message));
+  await page.goto(`http://127.0.0.1:${port}/demo/?lang=de`);
+  for (const theme of ["light", "dark"]) {
+    const group = page.locator(`#${theme} .group[data-group="motion"]`);
+    await group.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(4000);
+    await group.screenshot({ path: shot(`motion-${theme}`) });
+    console.log(`saved screenshots/motion-${theme}.png`);
   }
 } finally {
   await browser.close();

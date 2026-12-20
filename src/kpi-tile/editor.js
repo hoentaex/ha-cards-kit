@@ -1,6 +1,13 @@
 // Visual editor (ha-form) of the KPI tile. The form is flat; the card's YAML keeps the nested subline, bar, trend,
-// warn and bad. Keys the editor does not know (grid_options, visibility, …) are kept as they are.
+// warn, bad and animation. Keys the editor does not know (grid_options, visibility, …) are kept as they are.
 import { isEntityId, langOf } from "../shared.js";
+import {
+  animationFromForm,
+  animationGroup,
+  animationHelper,
+  animationLabel,
+  animationToForm,
+} from "../motion/editor.js";
 import { DEFAULT_HOURS, trendConfig } from "./trend.js";
 
 const LABELS = {
@@ -118,6 +125,7 @@ const MANAGED = [
   "trend",
   "warn",
   "bad",
+  "animation",
   "tap_action",
 ];
 const grid = (...schema) => ({ type: "grid", name: "", schema });
@@ -170,6 +178,7 @@ export const editorSchema = (lang, data = {}) => {
       grid(select("warn_dir", dirs), num("warn_value")),
       grid(select("bad_dir", dirs), num("bad_value")),
     ]),
+    animationGroup(lang, data),
     group(L.g_action, [{ name: "tap_action", selector: { ui_action: {} } }]),
   ];
 };
@@ -183,8 +192,9 @@ const HELPERS = {
   bar_marker: "h_bar_marker",
   unit: "h_unit",
 };
-export const helperFor = (lang, name) => (HELPERS[name] ? (LABELS[lang] || LABELS.en)[HELPERS[name]] : undefined);
-export const labelFor = (lang, name) => (LABELS[lang] || LABELS.en)[name] ?? name;
+export const helperFor = (lang, name) =>
+  HELPERS[name] ? (LABELS[lang] || LABELS.en)[HELPERS[name]] : animationHelper(lang, name);
+export const labelFor = (lang, name) => (LABELS[lang] || LABELS.en)[name] ?? animationLabel(lang, name) ?? name;
 
 const threshold = (th) => {
   if (!th || typeof th !== "object") return { dir: "above", value: undefined };
@@ -230,7 +240,7 @@ export const toFormData = (config = {}) => {
     d[`${lv}_dir`] = th.dir;
     if (th.value !== undefined) d[`${lv}_value`] = th.value;
   }
-  return d;
+  return Object.assign(d, animationToForm(config));
 };
 
 const filled = (v) => v !== undefined && v !== null && v !== "";
@@ -272,6 +282,8 @@ export const fromFormData = (d, base = {}) => {
   for (const lv of ["warn", "bad"])
     if (filled(d[`${lv}_value`]))
       config[lv] = { [d[`${lv}_dir`] === "below" ? "below" : "above"]: Number(d[`${lv}_value`]) };
+  const animation = animationFromForm(d);
+  if (animation) config.animation = animation;
   if (d.tap_action && d.tap_action.action !== "more-info") config.tap_action = d.tap_action;
   return config;
 };
@@ -318,7 +330,7 @@ export class KpiTileCardEditor extends HTMLElement {
       this._dataKey = key;
       this._form.data = data;
     }
-    const schemaKey = `${this._lang()}|${data.subline_type}|${data.bar_type}`;
+    const schemaKey = `${this._lang()}|${data.subline_type}|${data.bar_type}|${data.anim_on}|${data.anim_effect}`;
     if (schemaKey !== this._schemaKey) {
       this._schemaKey = schemaKey;
       this._form.schema = editorSchema(this._lang(), data);

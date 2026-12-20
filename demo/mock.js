@@ -48,7 +48,24 @@ function fakeHistory(states) {
   };
 }
 
-export function makeHass({ lang = "de", cpuOff = false } = {}) {
+// Sensors of the animation section: [unit, device class, icon, name, lowest, highest, decimals]; the demo's slider
+// moves them between the two.
+const MOTION = {
+  "sensor.motion_pv": ["kW", "power", "mdi:solar-power", "PV jetzt", 0, 9.4, 2],
+  "sensor.motion_ertrag": ["kWh", "energy", "mdi:flash", "PV heute", 0, 31, 1],
+  "sensor.motion_netz": ["kW", "power", "mdi:transmission-tower", "Netz", 3.2, -5.2, 2],
+  "sensor.motion_speicher": ["%", "battery", "mdi:battery", "Speicher", 8, 96, 0],
+  "sensor.motion_oel": ["L", "volume_storage", "mdi:storage-tank", "Heizöl", 350, 2800, 0],
+  "sensor.motion_aussen": ["°C", "temperature", "mdi:thermometer", "Außen", -9, 33, 1],
+  "sensor.motion_feuchte": ["%", "humidity", "mdi:water", "Bad", 34, 78, 0],
+  "sensor.motion_co2": ["ppm", "carbon_dioxide", "mdi:leaf", "CO₂ Büro", 450, 1900, 0],
+  "sensor.motion_pm25": ["µg/m³", "pm25", "mdi:leaf", "Feinstaub", 2, 60, 0],
+  "sensor.motion_wind": ["km/h", "wind_speed", "mdi:leaf", "Wind", 0, 72, 0],
+  "sensor.motion_regen": ["mm/h", "precipitation_intensity", "mdi:water", "Regen", 0, 9, 1],
+  "sensor.motion_cpu": ["%", undefined, "mdi:chip", "CPU", 4, 97, 0],
+};
+
+export function makeHass({ lang = "de", cpuOff = false, level = 0.62 } = {}) {
   const list = [
     s("sensor.heizoel_fuellstand", 1840, {
       unit_of_measurement: "L",
@@ -134,6 +151,14 @@ export function makeHass({ lang = "de", cpuOff = false } = {}) {
       device_class: "monetary",
       icon: "mdi:currency-eur",
     }),
+    ...Object.entries(MOTION).map(([id, [unit, dc, icon, name, lo, hi, d]]) =>
+      s(id, (lo + (hi - lo) * level).toFixed(d), {
+        unit_of_measurement: unit,
+        ...(dc ? { device_class: dc } : {}),
+        icon,
+        friendly_name: name,
+      }),
+    ),
   ];
   const states = Object.fromEntries(list.map((x) => [x.entity_id, x]));
   return {
@@ -283,6 +308,31 @@ export const GAUGE_SECTIONS = [
         warn: { below: 30 },
         bad: { below: 15 },
       }),
+    ],
+  },
+];
+
+const move = { animation: { effect: "auto" } };
+export const MOTION_SECTIONS = [
+  {
+    title: "Animation",
+    icon: "mdi:flash",
+    cards: [
+      tile("sensor.motion_pv", 6, 2, { bar: { max: 10 }, subline: "Heute 14,8 kWh", ...move }),
+      tile("sensor.motion_ertrag", 6, 2, { bar: { max: 35 }, subline: "Gestern 22,4 kWh", ...move }),
+      tile("sensor.motion_speicher", 6, 2, { bar: { percent: true }, subline: "lädt", ...move }),
+      tile("sensor.motion_oel", 6, 2, { bar: { max: 3000 }, color: "orange", warn: { below: 800 }, ...move }),
+      tile("sensor.motion_aussen", 6, 2, { warn: { above: 30 }, ...move }),
+      tile("sensor.motion_feuchte", 6, 2, { warn: { above: 70 }, ...move }),
+      tile("sensor.motion_co2", 6, 2, { warn: { above: 1400 }, bad: { above: 1800 }, ...move }),
+      tile("sensor.motion_pm25", 6, 2, { warn: { above: 35 }, ...move }),
+      tile("sensor.motion_regen", 6, 2, { color: "blue", ...move }),
+      tile("sensor.motion_wind", 6, 2, { color: "teal", ...move }),
+      tile("sensor.motion_netz", 6, 1, { color: "purple", ...move }),
+      gauge("sensor.motion_speicher", 6, 1, { layout: "compact", ...move }),
+      gauge("sensor.motion_cpu", 4, 2, { ...cpu, ...move }),
+      gauge("sensor.motion_feuchte", 4, 2, move),
+      gauge("sensor.motion_pv", 4, 2, { max: 10, ...move }),
     ],
   },
 ];

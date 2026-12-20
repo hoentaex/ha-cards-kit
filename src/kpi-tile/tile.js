@@ -74,7 +74,9 @@ const stateText = (hass, st, locale, digits) => {
   const n = Number(st.state);
   if (st.state !== "" && Number.isFinite(n)) {
     const d = Number.isInteger(digits) ? digits : hass?.entities?.[st.entity_id]?.display_precision;
-    return { text: fmtNumber(n, locale, d), unit: st.attributes?.unit_of_measurement || "", num: n };
+    // Decimals shown, for a number gliding to its value: the set ones, else as many as the state has (up to two).
+    const shown = Number.isInteger(d) ? d : Math.min(2, (String(n).split(".")[1] || "").length);
+    return { text: fmtNumber(n, locale, d), unit: st.attributes?.unit_of_measurement || "", num: n, digits: shown };
   }
   return { text: hass?.formatEntityState ? hass.formatEntityState(st) : st.state, unit: "", num: null };
 };
@@ -151,13 +153,19 @@ export function computeTile(config, hass, now = Date.now()) {
   // the tile's warn/bad color, else its own color, else the tile's.
   const tr = v.num !== null && rows > 1 ? trendConfig(config) : null;
   const trend = tr && { hours: tr.hours, detail: tr.detail, color: level ? color : cssColor(tr.color) || own };
+  const bar = barOf(config, hass, v.num);
   return {
     ...base,
     na: false,
     value: v.text,
     unit,
+    num: v.num,
+    digits: v.digits,
+    locale,
+    // Fill 0–100 for the animation, also with a trend in place of the bar; undefined without a range.
+    fill: Number.isFinite(bar.p) ? bar.p : v.unit === "%" ? pct(v.num) : undefined,
     sub: sublineOf(config, hass, st, locale, lang, now),
-    ...(trend ? { trend } : barOf(config, hass, v.num)),
+    ...(trend ? { trend } : bar),
     level,
     color,
   };

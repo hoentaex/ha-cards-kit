@@ -1,6 +1,7 @@
 // Visual editor (ha-form) of the gauge tile. Shared fields (entity, name, icon, color, sub line, thresholds, tap)
 // map like the KPI tile's; the gauge adds layout, icon background, min / max and the optional marker.
 import { isEntityId, langOf } from "../shared.js";
+import { animationGroup } from "../motion/editor.js";
 import {
   fromFormData as kpiFromForm,
   helperFor as kpiHelper,
@@ -103,6 +104,7 @@ export const editorSchema = (lang, data = {}) => {
       grid(select("warn_dir", dirs), num("warn_value")),
       grid(select("bad_dir", dirs), num("bad_value")),
     ]),
+    animationGroup(lang, data),
     group(K("g_action"), [{ name: "tap_action", selector: { ui_action: {} } }]),
   ];
 };
@@ -182,7 +184,7 @@ export class GaugeTileCardEditor extends HTMLElement {
       this._dataKey = key;
       this._form.data = data;
     }
-    const schemaKey = `${this._lang()}|${data.subline_type}|${data.layout}`;
+    const schemaKey = `${this._lang()}|${data.subline_type}|${data.layout}|${data.anim_on}|${data.anim_effect}`;
     if (schemaKey !== this._schemaKey) {
       this._schemaKey = schemaKey;
       this._form.schema = editorSchema(this._lang(), data);

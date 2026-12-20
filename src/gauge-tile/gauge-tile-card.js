@@ -1,5 +1,8 @@
 // custom:gauge-tile-card – one value as an open arc: normal (arc centered, value and name below) or compact.
 import { computeGauge, gaugeHTML, gaugeRows, gridOptionsOf } from "./gauge.js";
+import { Motion } from "../motion/layer.js";
+import { patch } from "../motion/patch.js";
+import { MOTION_STYLE } from "../motion/styles.js";
 import { STYLE } from "./styles.js";
 import "./editor.js";
 
@@ -57,11 +60,13 @@ export class GaugeTileCard extends HTMLElement {
       this._timer = setInterval(() => {
         if (this._config?.subline?.last_changed) this._render();
       }, 60_000);
+    this._motion?.connect();
   }
 
   disconnectedCallback() {
     clearInterval(this._timer);
     this._timer = null;
+    this._motion?.disconnect();
   }
 
   /** Re-render only when a state the tile reads (or the language) changed. */
@@ -97,8 +102,9 @@ export class GaugeTileCard extends HTMLElement {
     const act = !g.na && this._tap().action !== "none";
     const cls = [g.layout, g.big ? "big" : "", g.level, g.na ? "na" : "", act ? "act" : ""].filter(Boolean).join(" ");
     if (!this._card) {
-      this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card></ha-card>`;
+      this.shadowRoot.innerHTML = `<style>${STYLE}${MOTION_STYLE}</style><ha-card></ha-card>`;
       this._card = this.shadowRoot.querySelector("ha-card");
+      this._motion = new Motion(this._card, ".gv");
       this._card.addEventListener("click", () => this._action());
       this._card.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter" || ev.key === " ") {
@@ -109,7 +115,7 @@ export class GaugeTileCard extends HTMLElement {
     }
     this._card.className = cls;
     this._card.style.setProperty("--c", g.color);
-    this._card.innerHTML = gaugeHTML(g);
+    patch(this._card, gaugeHTML(g));
     if (act) {
       this._card.setAttribute("tabindex", "0");
       this._card.setAttribute("role", "button");
@@ -121,7 +127,9 @@ export class GaugeTileCard extends HTMLElement {
     this._icon.hass = this._hass;
     this._icon.stateObj = g.stateObj;
     this._icon.icon = g.icon || undefined;
-    this._card.querySelector(".gi").append(this._icon);
+    const gi = this._card.querySelector(".gi");
+    if (this._icon.parentNode !== gi) gi.append(this._icon);
+    this._motion.update(this._config, this._hass, g, g.layout === "normal");
   }
 
   _action() {
