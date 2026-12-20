@@ -10,7 +10,8 @@
     "check": "biome check src test scripts demo && node scripts/build.mjs && node --check dist/ha-cards-kit.js",
     "test": "TZ=America/New_York node --test test/*.test.mjs",
     "demo": "node scripts/build.mjs && node scripts/serve.mjs",
-    "screenshots": "node scripts/build.mjs && node scripts/screenshots.mjs"
+    "screenshots": "node scripts/build.mjs && node scripts/screenshots.mjs",
+    "clip": "node scripts/clip.mjs"
   },
   "license": "MIT",
   "devDependencies": {
