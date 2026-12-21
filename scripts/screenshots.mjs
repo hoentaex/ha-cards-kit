@@ -1,5 +1,5 @@
 // Renders the demo page at a fixed time (20 Nov 2026, 19:00 Berlin) and saves the README screenshots: the three demo
-// sections in light and dark, the Proxmox section with an unavailable CPU sensor, and the animation section.
+// sections in light and dark, the Proxmox section with an unavailable CPU sensor, the animation section and the chips.
 // Usage: npm run screenshots
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -60,6 +60,22 @@ try {
     await page.waitForTimeout(4000);
     await group.screenshot({ path: shot(`motion-${theme}`) });
     console.log(`saved screenshots/motion-${theme}.png`);
+  }
+  // The chips: with the Störfall switch on (window open, battery low), still (reduced motion stops the pulse).
+  const chips = await browser.newPage({
+    viewport: { width: 1100, height: 2600 },
+    deviceScaleFactor: 2,
+    timezoneId: "Europe/Berlin",
+    reducedMotion: "reduce",
+  });
+  chips.on("pageerror", (err) => console.error("page error:", err.message));
+  await chips.clock.setFixedTime(TIME);
+  await chips.goto(`http://127.0.0.1:${port}/demo/?lang=de&cpuOff=1`);
+  await chips.locator("#light chips-card").first().waitFor();
+  await chips.waitForTimeout(300);
+  for (const theme of ["light", "dark"]) {
+    await chips.locator(`#${theme} .group[data-group="chips"]`).screenshot({ path: shot(`chips-${theme}`) });
+    console.log(`saved screenshots/chips-${theme}.png`);
   }
 } finally {
   await browser.close();

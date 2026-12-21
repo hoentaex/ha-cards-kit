@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0 (2026-12-21)
+
+- **Chips**, small pills in the look of the tiles (round tinted icon dot, value, optionally the name as a second line):
+  - **`custom:chips-card`**: a row of chips, in a section or as the view's header card. `alignment` `start`,
+    `center`, `end` or `justify`; `overflow` `wrap` or `scroll`; `type: spacer` pushes the following chips to the
+    right. When a shown chip has two lines, every chip of the row takes that height.
+  - **`custom:chip-badge`**: one chip in Home Assistant's badge row, always 36 px like its badges.
+  - `warn` / `bad` as on the KPI tile, plus `{ state: … }`. `show: active` or `alert` hides a chip until its entity is
+    active or warns; it folds away and the others move up. A card whose chips are all hidden hides itself. Nothing
+    hides while the dashboard is edited.
+  - Off states grey the icon dot; a weather entity shows its temperature; a chip without an entity is an action.
+  - `pulse: true`: a soft ring around chips with a warning (every 4 s, critical every 3 s), still with "reduce motion".
+  - Editors: the card's chips as a sortable list edited in a dialog (Home Assistant 2025.7 or newer), the badge as one
+    form. 11 new tests, demo section and screenshots.
+
 ## 0.4.0 (2026-12-20)
 
 - **Soft motion** (`animation`) for the KPI and the gauge tile, off by default and set per card:

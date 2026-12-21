@@ -151,6 +151,39 @@ export function makeHass({ lang = "de", cpuOff = false, level = 0.62 } = {}) {
       device_class: "monetary",
       icon: "mdi:currency-eur",
     }),
+    // Chips: the Störfall switch opens the windows (a chip shown only then) and drains the battery.
+    s("weather.home", "partlycloudy", {
+      friendly_name: lang === "de" ? "Wetter" : "Weather",
+      icon: "mdi:weather-partly-cloudy",
+      temperature: 4.3,
+      temperature_unit: "°C",
+    }),
+    s("sensor.personen_zuhause", 2, {
+      friendly_name: lang === "de" ? "Zuhause" : "Home",
+      icon: "mdi:account-multiple",
+    }),
+    s("binary_sensor.fenster", cpuOff ? "on" : "off", {
+      friendly_name: lang === "de" ? "Fenster" : "Windows",
+      device_class: "window",
+      icon: "mdi:window-open-variant",
+    }),
+    s("sensor.waschmaschine", lang === "de" ? "fertig" : "done", {
+      friendly_name: lang === "de" ? "Waschmaschine" : "Washer",
+      icon: "mdi:washing-machine",
+    }),
+    s("light.flur", "off", { friendly_name: lang === "de" ? "Flur" : "Hall", icon: "mdi:lightbulb-outline" }),
+    s("lock.haustuer", "locked", { friendly_name: lang === "de" ? "Haustür" : "Front door", icon: "mdi:lock" }),
+    s("alarm_control_panel.haus", "armed_home", { friendly_name: "Alarm", icon: "mdi:shield-home" }),
+    s("sensor.muell", lang === "de" ? "Gelb morgen" : "Recycling tomorrow", {
+      friendly_name: lang === "de" ? "Müll" : "Bins",
+      icon: "mdi:trash-can",
+    }),
+    s("sensor.auto_laden", cpuOff ? "unavailable" : 64, {
+      unit_of_measurement: "%",
+      device_class: "battery",
+      friendly_name: lang === "de" ? "Auto" : "Car",
+      icon: "mdi:car-electric",
+    }),
     ...Object.entries(MOTION).map(([id, [unit, dc, icon, name, lo, hi, d]]) =>
       s(id, (lo + (hi - lo) * level).toFixed(d), {
         unit_of_measurement: unit,
@@ -168,10 +201,17 @@ export function makeHass({ lang = "de", cpuOff = false, level = 0.62 } = {}) {
     config: { components: ["history"] },
     connection: fakeHistory(states),
     entities: { "sensor.pv_leistung": { display_precision: 2 }, "sensor.heizoel_preis": { display_precision: 2 } },
-    formatEntityState: (st) =>
-      /^\d{4}-\d\d-\d\d$/.test(st.state)
-        ? new Date(`${st.state}T12:00:00Z`).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB")
-        : st.state,
+    formatEntityState: (st) => {
+      if (/^\d{4}-\d\d-\d\d$/.test(st.state))
+        return new Date(`${st.state}T12:00:00Z`).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB");
+      // On/off as Home Assistant words them (a window is open or closed).
+      const win = st.attributes?.device_class === "window";
+      const words = {
+        de: { on: win ? "offen" : "an", off: win ? "geschlossen" : "aus" },
+        en: { on: win ? "open" : "on", off: win ? "closed" : "off" },
+      };
+      return words[lang]?.[st.state] ?? st.state;
+    },
     themes: { darkMode: false },
   };
 }
@@ -333,6 +373,72 @@ export const MOTION_SECTIONS = [
       gauge("sensor.motion_cpu", 4, 2, { ...cpu, ...move }),
       gauge("sensor.motion_feuchte", 4, 2, move),
       gauge("sensor.motion_pv", 4, 2, { max: 10, ...move }),
+    ],
+  },
+];
+
+// Chips: the view's header row, a section with chips over tiles, the four alignments and single chips as badges.
+const HEAD_CHIPS = [
+  { entity: "weather.home" },
+  { entity: "sensor.personen_zuhause" },
+  { entity: "sensor.strompreis", show_name: true, digits: 2, warn: { above: 0.3 } },
+  { entity: "sensor.pv_leistung", digits: 1 },
+  { entity: "binary_sensor.fenster", show_name: true, show: "active", warn: { state: "on" } },
+  { type: "spacer" },
+  { icon: "mdi:dots-vertical", tap_action: { action: "navigate", navigation_path: "/lovelace/menu" } },
+];
+const ALIGN_CHIPS = [
+  { entity: "weather.home" },
+  { entity: "sensor.speicher_soc", bad: { below: 15 } },
+  { entity: "light.flur" },
+  { entity: "lock.haustuer", show_state: false },
+];
+const row = (chips, extra = {}) => ({
+  type: "chips-card",
+  chips,
+  pulse: true,
+  grid_options: { columns: 12 },
+  ...extra,
+});
+export const CHIP_SECTIONS = [
+  { kind: "header", title: "Kopfzeile der Ansicht", card: row(HEAD_CHIPS) },
+  {
+    kind: "section",
+    title: "Energie",
+    icon: "mdi:flash",
+    cards: [
+      row([
+        { entity: "sensor.hausverbrauch" },
+        { entity: "sensor.speicher_soc", bad: { below: 15 } },
+        { entity: "sensor.auto_laden", show_name: true },
+        { entity: "sensor.waschmaschine" },
+        { entity: "alarm_control_panel.haus", show_state: false },
+      ]),
+      tile("sensor.pv_leistung", 6, 2, { name: "PV", subline: { attribute: "peak_heute", prefix: "Peak " } }),
+      tile("sensor.strompreis", 6, 2, { color: "teal", digits: 3, warn: { above: 0.3 } }),
+    ],
+  },
+  {
+    kind: "align",
+    title: "Ausrichtung",
+    rows: ["start", "center", "end", "justify"].map((alignment) => row(ALIGN_CHIPS, { alignment })),
+  },
+  {
+    kind: "badges",
+    title: "Badges",
+    badges: [
+      { type: "chip-badge", entity: "weather.home" },
+      {
+        type: "chip-badge",
+        entity: "sensor.strompreis",
+        show_name: true,
+        digits: 2,
+        warn: { above: 0.3 },
+        pulse: true,
+      },
+      { type: "chip-badge", entity: "sensor.muell", show_name: true },
+      { type: "chip-badge", entity: "binary_sensor.fenster", show: "active", warn: { state: "on" }, pulse: true },
+      { type: "chip-badge", entity: "lock.haustuer", show_state: false },
     ],
   },
 ];

@@ -19,6 +19,8 @@ Kleine Karten mit genau einer Aufgabe, alle in **einer** Datei:
 - **[KPI-Kachel](#kpi-kachel-customkpi-tile-card):** ein Wert groß, dazu Unterzeile und Balken oder Trendlinie.
 - **[Bogen-Kachel](#bogen-kachel-customgauge-tile-card):** ein Wert als offener Bogen, normal oder kompakt.
 - **[Animation](#animation-beide-kacheln):** auf Wunsch sanfte Bewegung für beide, Standard ist aus.
+- **[Chips](#chips-customchips-card-und-customchip-badge):** kleine Pillen in einer Reihe oder einzeln in der
+  Badge-Zeile.
 
 Alles lässt sich im grafischen Editor einstellen, auf Deutsch und Englisch. Look und Farben passen zu den
 Schwesterkarten
@@ -231,6 +233,100 @@ animation:
   intensity: subtle
 ```
 
+### Chips (`custom:chips-card` und `custom:chip-badge`)
+
+Kleine Pillen im Look der Kacheln: der runde, getönte Icon-Punkt, daneben der Wert. Auf Wunsch steht der Name als
+zweite Zeile darüber. Es gibt sie an drei Plätzen:
+
+| Platz | Karte | Ausrichtung |
+|---|---|---|
+| Reihe in einer Sektion | `custom:chips-card`, über die volle Breite | Links, Mitte, Rechts, Verteilt |
+| Reihe oben in der Ansicht, wo sonst Überschrift und Badges stehen | dieselbe Karte als Kopfzeilen-Karte | Links, Mitte, Rechts, Verteilt |
+| Einzeln in der Badge-Zeile, neben den Badges von Home Assistant | `custom:chip-badge` | legt Home Assistant fest (Links, Mitte oder Responsiv) |
+
+| Hell | Dunkel |
+|---|---|
+| <img src="screenshots/chips-light.png" alt="Chips als Kopfzeile, in einer Sektion, in vier Ausrichtungen und als Badges, helles Theme" width="420"> | <img src="screenshots/chips-dark.png" alt="Chips als Kopfzeile, in einer Sektion, in vier Ausrichtungen und als Badges, dunkles Theme" width="420"> |
+
+- **Gleiche Höhe:** Hat ein sichtbarer Chip der Reihe zwei Zeilen, werden alle Chips dieser Reihe gleich hoch
+  (44 statt 36 px). Als Badge bleibt ein Chip immer 36 px hoch wie die Badges von Home Assistant; der Name steht dann
+  klein über dem Wert.
+- **Warnen wie die Kachel:** `warn` und `bad` färben Rand, Hintergrund und Wert. Neben `above` und `below` geht auch
+  `state` (z. B. `on` oder eine Liste).
+- **Nur bei Bedarf:** `show: active` zeigt einen Chip nur, wenn die Entity aktiv ist (an, offen, zuhause …),
+  `show: alert` nur bei Warnung oder kritisch. Der Chip faltet sich weich weg, die anderen rücken nach. Sind alle
+  Chips einer Karte versteckt, verschwindet die ganze Karte. Beim Bearbeiten des Dashboards bleibt alles sichtbar.
+- **Aus und fehlend:** Aus (Licht aus, Tür zu) wird der Icon-Punkt grau. Ohne Wert steht „–“ im ausgegrauten Chip.
+- **Pulsieren** (`pulse: true`, Standard aus): ein sanfter Ring um Chips mit Warnung, alle 4 s, kritisch alle 3 s.
+  Steht still bei „Bewegung reduzieren“.
+
+**Im Editor** stellt die Karte oben Ausrichtung, „Zu viele Chips“ (umbrechen oder seitlich wischen) und das Pulsieren
+ein. Darunter liegen die Chips als Liste: hinzufügen, per Stift in einem Dialog bearbeiten, an den Griffen sortieren,
+löschen. Die Liste braucht Home Assistant 2025.7 oder neuer; ältere Versionen zeigen dort YAML. Das Badge hat ein
+einfaches Formular mit denselben Feldern.
+
+**Reihe in YAML:**
+
+| Option | Standard | Bedeutung |
+|---|---|---|
+| `chips` | – | Liste der Chips (Tabelle unten) |
+| `alignment` | `start` | `start`, `center`, `end`, `justify` (verteilt) |
+| `overflow` | `wrap` | `wrap` (umbrechen) oder `scroll` (seitlich wischen) |
+| `pulse` | `false` | sanfter Ring um Chips mit Warnung |
+
+**Ein Chip** (in `chips` oder als Badge; beim Badge steht `pulse` direkt dabei):
+
+| Option | Standard | Bedeutung |
+|---|---|---|
+| `entity` | – | ohne Entity ist der Chip eine Aktion mit Icon und Name (z. B. ein Menü) |
+| `name`, `icon`, `color` | aus der Entity | Farbe automatisch nach Geräteklasse oder Bereich, sonst ein Farbname oder CSS |
+| `show_name` | `false` | Name als zweite Zeile über dem Wert |
+| `show_state` | `true` | `false`: nur Icon, mit `show_name` nur der Name |
+| `unit`, `digits` | aus der Entity | Einheit und Nachkommastellen |
+| `show` | `always` | `always`, `active`, `alert` |
+| `warn`, `bad` | – | `{ above: x }`, `{ below: x }` (Zahl oder Entity) oder `{ state: on }` |
+| `tap_action` | `more-info` | ohne Entity `none` |
+| `type: spacer` | – | Abstand: schiebt die folgenden Chips nach rechts (nur bei `alignment: start`) |
+
+Eine Wetter-Entity zeigt die Temperatur.
+
+```yaml
+# Reihe in einer Sektion
+type: custom:chips-card
+alignment: justify
+pulse: true
+chips:
+  - entity: weather.home
+  - entity: sensor.strompreis
+    show_name: true
+    digits: 2
+    warn: { above: 0.30 }
+  - entity: binary_sensor.fenster
+    show_name: true
+    show: active
+    warn: { state: "on" }
+  - icon: mdi:dots-vertical
+    tap_action: { action: navigate, navigation_path: /dashboard-menu }
+```
+
+```yaml
+# Dieselbe Reihe oben in der Ansicht (Sektionen-Ansicht, Raw-Konfigurationseditor)
+header:
+  card:
+    type: custom:chips-card
+    alignment: end
+    chips:
+      - entity: weather.home
+
+# Ein einzelner Chip in der Badge-Zeile
+badges:
+  - type: custom:chip-badge
+    entity: sensor.strompreis
+    show_name: true
+    warn: { above: 0.30 }
+    pulse: true
+```
+
 ### Wenn etwas fehlt
 
 | Symptom | Ursache |
@@ -242,6 +338,10 @@ animation:
 | Keine Unterzeile | KPI-Kachel mit 1 Reihe, Bogen-Kachel kompakt oder unter 3 Reihen |
 | Nichts bewegt sich | „Sanfte Bewegung“ aus, oder am Gerät ist „Bewegung reduzieren“ eingestellt; Sonne, Regen und Wind ruhen bei 0 |
 | Leuchten statt Füllstand | Einheit ist nicht % und `max` fehlt |
+| Chip fehlt | `show: active` und die Entity ist aus, oder `show: alert` ohne Warnung |
+| Chip-Karte ganz weg | alle Chips sind gerade versteckt (`show`) |
+| „Abstand“ wirkt nicht | er wirkt nur bei Ausrichtung Links |
+| Chips-Liste im Editor als YAML | Home Assistant älter als 2025.7 |
 
 ---
 
@@ -252,6 +352,7 @@ Small single-purpose cards, all in **one** file:
 - **[KPI tile](#kpi-tile-customkpi-tile-card):** one value large, with a sub line and a bar or a trend line.
 - **[Gauge tile](#gauge-tile-customgauge-tile-card):** one value as an open arc, normal or compact.
 - **[Animation](#animation-both-tiles):** optional soft motion for both, off by default.
+- **[Chips](#chips-customchips-card-and-customchip-badge):** small pills in a row, or single ones in the badge row.
 
 Everything can be set in the visual editor, in English and German. Look and colors match the sibling cards linked
 above.
@@ -438,6 +539,98 @@ animation:
   intensity: subtle
 ```
 
+### Chips (`custom:chips-card` and `custom:chip-badge`)
+
+Small pills in the look of the tiles: the round tinted icon dot, the value beside it. Optionally the name sits above
+it as a second line. They come in three places:
+
+| Place | Card | Alignment |
+|---|---|---|
+| A row in a section | `custom:chips-card`, full width | left, center, right, spread |
+| A row at the top of the view, where heading and badges sit | the same card as the header card | left, center, right, spread |
+| Single chips in the badge row, next to Home Assistant's badges | `custom:chip-badge` | set by Home Assistant (left, center or responsive) |
+
+| Light | Dark |
+|---|---|
+| <img src="screenshots/chips-light.png" alt="Chips as the header, in a section, in four alignments and as badges, light theme" width="420"> | <img src="screenshots/chips-dark.png" alt="Chips as the header, in a section, in four alignments and as badges, dark theme" width="420"> |
+
+- **Same height:** when a shown chip of the row has two lines, every chip of that row takes that height (44 instead
+  of 36 px). As a badge a chip stays 36 px like Home Assistant's badges; the name is then small above the value.
+- **Warnings as on the tile:** `warn` and `bad` tint border, background and value. Besides `above` and `below` there
+  is `state` (e.g. `on`, or a list).
+- **Only when needed:** `show: active` shows a chip only while its entity is active (on, open, home …), `show: alert`
+  only on warning or critical. The chip folds away softly and the others move up. When every chip of a card is
+  hidden, the whole card goes. While the dashboard is edited, everything stays visible.
+- **Off and missing:** off (light off, door closed) greys the icon dot. Without a value the greyed chip shows "–".
+- **Pulse** (`pulse: true`, off by default): a soft ring around chips with a warning, every 4 s, critical every 3 s.
+  Still with "reduce motion".
+
+**In the editor** the card sets the alignment, "Too many chips" (wrap or swipe sideways) and the pulse at the top.
+Below, the chips are a list: add, edit in a dialog with the pencil, sort by the handles, delete. The list needs Home
+Assistant 2025.7 or newer; older versions show YAML there. The badge has a simple form with the same fields.
+
+**Row in YAML:**
+
+| Option | Default | Meaning |
+|---|---|---|
+| `chips` | – | list of chips (table below) |
+| `alignment` | `start` | `start`, `center`, `end`, `justify` (spread) |
+| `overflow` | `wrap` | `wrap` or `scroll` (swipe sideways) |
+| `pulse` | `false` | soft ring around chips with a warning |
+
+**One chip** (in `chips` or as a badge; a badge takes `pulse` itself):
+
+| Option | Default | Meaning |
+|---|---|---|
+| `entity` | – | without an entity the chip is an action with icon and name (e.g. a menu) |
+| `name`, `icon`, `color` | from the entity | color by device class or domain, else a color name or CSS |
+| `show_name` | `false` | the name as a second line above the value |
+| `show_state` | `true` | `false`: icon only, with `show_name` the name only |
+| `unit`, `digits` | from the entity | unit and decimals |
+| `show` | `always` | `always`, `active`, `alert` |
+| `warn`, `bad` | – | `{ above: x }`, `{ below: x }` (a number or an entity) or `{ state: on }` |
+| `tap_action` | `more-info` | `none` without an entity |
+| `type: spacer` | – | pushes the following chips to the right (at `alignment: start` only) |
+
+A weather entity shows its temperature.
+
+```yaml
+# A row in a section
+type: custom:chips-card
+alignment: justify
+pulse: true
+chips:
+  - entity: weather.home
+  - entity: sensor.electricity_price
+    show_name: true
+    digits: 2
+    warn: { above: 0.30 }
+  - entity: binary_sensor.windows
+    show_name: true
+    show: active
+    warn: { state: "on" }
+  - icon: mdi:dots-vertical
+    tap_action: { action: navigate, navigation_path: /dashboard-menu }
+```
+
+```yaml
+# The same row at the top of the view (sections view, raw configuration editor)
+header:
+  card:
+    type: custom:chips-card
+    alignment: end
+    chips:
+      - entity: weather.home
+
+# A single chip in the badge row
+badges:
+  - type: custom:chip-badge
+    entity: sensor.electricity_price
+    show_name: true
+    warn: { above: 0.30 }
+    pulse: true
+```
+
 ### If something is missing
 
 | Symptom | Cause |
@@ -449,6 +642,10 @@ animation:
 | No sub line | KPI tile at 1 row, gauge tile compact or below 3 rows |
 | Nothing moves | "Soft motion" off, or the device is set to reduce motion; sun, rain and wind rest at 0 |
 | Glow instead of a level | unit is not % and `max` is missing |
+| A chip is missing | `show: active` and the entity is off, or `show: alert` without a warning |
+| The chips card is gone | every chip is hidden right now (`show`) |
+| The spacer does nothing | it only works at alignment left |
+| The chip list in the editor is YAML | Home Assistant older than 2025.7 |
 
 ---
 

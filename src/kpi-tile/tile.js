@@ -17,8 +17,8 @@ export const STRINGS = {
   en: { unavailable: "unavailable", unknown: "unknown", missing: "Entity not found", no_entity: "Choose an entity" },
 };
 
-const WARN = "var(--warning-color, #ffa600)";
-const BAD = "var(--error-color, #db4437)";
+export const WARN = "var(--warning-color, #ffa600)";
+export const BAD = "var(--error-color, #db4437)";
 
 // Tile color when none is configured: by device class, then by domain, else the theme's primary color.
 const CLASS_COLOR = {
@@ -62,7 +62,7 @@ export const rowsOf = (config) => {
 const pct = (v) => Math.max(0, Math.min(100, v));
 
 /** Threshold { above: x } or { below: x } (a number or an entity) hit by `n`. */
-const hits = (hass, th, n) => {
+export const hits = (hass, th, n) => {
   if (!th || typeof th !== "object") return false;
   const above = numberOf(hass, th.above);
   const below = numberOf(hass, th.below);
@@ -70,7 +70,7 @@ const hits = (hass, th, n) => {
 };
 
 /** A state as text: numeric states with the locale (and `digits`), others as Home Assistant shows them. */
-const stateText = (hass, st, locale, digits) => {
+export const stateText = (hass, st, locale, digits) => {
   const n = Number(st.state);
   if (st.state !== "" && Number.isFinite(n)) {
     const d = Number.isInteger(digits) ? digits : hass?.entities?.[st.entity_id]?.display_precision;

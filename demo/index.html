@@ -34,6 +34,11 @@
       .section > * { grid-column: span var(--gc, 12); grid-row: span var(--gr, 1); min-width: 0; }
       .heading { display: flex; align-items: flex-end; gap: 8px; padding: 0 4px 6px; font-size: 16px; font-weight: 500; }
       .heading svg { width: 20px; height: 20px; fill: var(--secondary-text-color); }
+      .section > chips-card { grid-row: auto; align-self: center; }
+      /* Chips: the view's header (above the sections), labelled alignment rows, HA's badge row (left, top-aligned). */
+      .chipbox { display: flex; flex-direction: column; gap: 10px; }
+      .chipbox .label { font-size: 12px; color: var(--secondary-text-color); padding: 0 2px; }
+      .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
     </style>
   </head>
   <body>
@@ -48,7 +53,7 @@
     </div>
     <script type="module">
       import { MDI } from "./icons.js";
-      import { GAUGE_SECTIONS, makeHass, MOTION_SECTIONS, SECTIONS } from "./mock.js";
+      import { CHIP_SECTIONS, GAUGE_SECTIONS, makeHass, MOTION_SECTIONS, SECTIONS } from "./mock.js";
 
       // Stand-ins for Home Assistant's ha-card and ha-state-icon.
       customElements.define(
@@ -100,6 +105,44 @@
           }
           box.append(el);
         }
+        }
+        // Chips: header row, a section, the four alignments, single chips as badges.
+        const box = document.createElement("div");
+        box.className = "group";
+        box.dataset.group = "chips";
+        $(theme).append(box);
+        const make = (config) => {
+          const tag = config.type || "kpi-tile-card";
+          const el = document.createElement(tag);
+          el.setConfig({ ...config, type: `custom:${tag}` });
+          cards.push(el);
+          return el;
+        };
+        for (const sec of CHIP_SECTIONS) {
+          const el = document.createElement("div");
+          if (sec.kind === "section") {
+            el.className = "section";
+            el.innerHTML = `<div class="heading">${svg(sec.icon)}<span>${sec.title}</span></div>`;
+            for (const config of sec.cards) {
+              const card = make(config);
+              card.style.setProperty("--gc", config.grid_options.columns);
+              card.style.setProperty("--gr", config.grid_options.rows || 1);
+              el.append(card);
+            }
+          } else {
+            el.className = "chipbox";
+            el.dataset.kind = sec.kind;
+            el.innerHTML = `<div class="label">${sec.title}</div>`;
+            if (sec.kind === "header") el.append(make(sec.card));
+            if (sec.kind === "align") for (const r of sec.rows) el.append(make(r));
+            if (sec.kind === "badges") {
+              const row = document.createElement("div");
+              row.className = "badges";
+              for (const b of sec.badges) row.append(make(b));
+              el.append(row);
+            }
+          }
+          box.append(el);
         }
       }
       const update = () => {
