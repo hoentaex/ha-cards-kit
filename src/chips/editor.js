@@ -348,6 +348,7 @@ export class ChipBadgeEditor extends FormEditor {
 }
 
 if (typeof customElements !== "undefined") {
-  if (!customElements.get("chips-card-editor")) customElements.define("chips-card-editor", ChipsCardEditor);
-  if (!customElements.get("chip-badge-editor")) customElements.define("chip-badge-editor", ChipBadgeEditor);
+  if (!customElements.get("cards-kit-chips-editor")) customElements.define("cards-kit-chips-editor", ChipsCardEditor);
+  if (!customElements.get("cards-kit-chip-badge-editor"))
+    customElements.define("cards-kit-chip-badge-editor", ChipBadgeEditor);
 }

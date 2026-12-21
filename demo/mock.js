@@ -301,7 +301,7 @@ export const SECTIONS = [
 ];
 
 const gauge = (entity, columns, rows, extra = {}) => ({
-  type: "gauge-tile-card",
+  type: "cards-kit-gauge-tile",
   entity,
   grid_options: { columns, rows },
   ...extra,
@@ -394,7 +394,7 @@ const ALIGN_CHIPS = [
   { entity: "lock.haustuer", show_state: false },
 ];
 const row = (chips, extra = {}) => ({
-  type: "chips-card",
+  type: "cards-kit-chips",
   chips,
   pulse: true,
   grid_options: { columns: 12 },
@@ -427,18 +427,24 @@ export const CHIP_SECTIONS = [
     kind: "badges",
     title: "Badges",
     badges: [
-      { type: "chip-badge", entity: "weather.home" },
+      { type: "cards-kit-chip-badge", entity: "weather.home" },
       {
-        type: "chip-badge",
+        type: "cards-kit-chip-badge",
         entity: "sensor.strompreis",
         show_name: true,
         digits: 2,
         warn: { above: 0.3 },
         pulse: true,
       },
-      { type: "chip-badge", entity: "sensor.muell", show_name: true },
-      { type: "chip-badge", entity: "binary_sensor.fenster", show: "active", warn: { state: "on" }, pulse: true },
-      { type: "chip-badge", entity: "lock.haustuer", show_state: false },
+      { type: "cards-kit-chip-badge", entity: "sensor.muell", show_name: true },
+      {
+        type: "cards-kit-chip-badge",
+        entity: "binary_sensor.fenster",
+        show: "active",
+        warn: { state: "on" },
+        pulse: true,
+      },
+      { type: "cards-kit-chip-badge", entity: "lock.haustuer", show_state: false },
     ],
   },
 ];

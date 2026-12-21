@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.1 (2026-12-21)
+
+- **Unique names:** every card now carries the prefix `cards-kit-`, so it cannot clash with cards of other projects:
+
+  | Card | New | Before |
+  |---|---|---|
+  | KPI tile | `custom:cards-kit-kpi-tile` | `custom:kpi-tile-card` |
+  | Gauge tile | `custom:cards-kit-gauge-tile` | `custom:gauge-tile-card` |
+  | Chips | `custom:cards-kit-chips` | `custom:chips-card` |
+  | Chip badge | `custom:cards-kit-chip-badge` | `custom:chip-badge` |
+
+- The old tile names keep working while no other card takes them; the card picker offers the new names. The chips
+  were renamed without the old names, as they came out only in 0.5.0 the same day: change `chips-card` to
+  `cards-kit-chips` and `chip-badge` to `cards-kit-chip-badge` in the YAML.
+
 ## 0.5.0 (2026-12-21)
 
 - **Chips**, small pills in the look of the tiles (round tinted icon dot, value, optionally the name as a second line):

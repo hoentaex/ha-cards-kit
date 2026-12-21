@@ -1,4 +1,4 @@
-// custom:chip-badge – one chip in Home Assistant's badge row, next to its own badges. Always 36 px like them; where
+// custom:cards-kit-chip-badge – one chip in Home Assistant's badge row, next to its own badges. Always 36 px like them; where
 // the row sits (left, center, beside the heading) is the view's setting. `show` hides the badge (not while editing).
 import { computeChip } from "./chip.js";
 import { fireAction, makeChip, updateChip } from "./element.js";
@@ -23,7 +23,7 @@ export class ChipBadge extends HTMLElement {
   }
 
   static getConfigElement() {
-    return document.createElement("chip-badge-editor");
+    return document.createElement("cards-kit-chip-badge-editor");
   }
 
   static getStubConfig(hass) {
@@ -92,4 +92,4 @@ export class ChipBadge extends HTMLElement {
   }
 }
 
-if (!customElements.get("chip-badge")) customElements.define("chip-badge", ChipBadge);
+if (!customElements.get("cards-kit-chip-badge")) customElements.define("cards-kit-chip-badge", ChipBadge);

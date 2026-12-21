@@ -26,7 +26,7 @@ try {
     page.on("pageerror", (err) => console.error("page error:", err.message));
     await page.clock.setFixedTime(TIME);
     await page.goto(`http://127.0.0.1:${port}/demo/?lang=de${query}`);
-    await page.locator("#light kpi-tile-card").first().waitFor();
+    await page.locator("#light cards-kit-kpi-tile").first().waitFor();
     await page.waitForTimeout(300);
     for (const theme of ["light", "dark"]) {
       const sections = page.locator(`#${theme} .group[data-group="kpi"] .section`);
@@ -71,7 +71,7 @@ try {
   chips.on("pageerror", (err) => console.error("page error:", err.message));
   await chips.clock.setFixedTime(TIME);
   await chips.goto(`http://127.0.0.1:${port}/demo/?lang=de&cpuOff=1`);
-  await chips.locator("#light chips-card").first().waitFor();
+  await chips.locator("#light cards-kit-chips").first().waitFor();
   await chips.waitForTimeout(300);
   for (const theme of ["light", "dark"]) {
     await chips.locator(`#${theme} .group[data-group="chips"]`).screenshot({ path: shot(`chips-${theme}`) });

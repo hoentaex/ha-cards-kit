@@ -338,5 +338,5 @@ export class KpiTileCardEditor extends HTMLElement {
   }
 }
 
-if (typeof customElements !== "undefined" && !customElements.get("kpi-tile-card-editor"))
-  customElements.define("kpi-tile-card-editor", KpiTileCardEditor);
+if (typeof customElements !== "undefined" && !customElements.get("cards-kit-kpi-tile-editor"))
+  customElements.define("cards-kit-kpi-tile-editor", KpiTileCardEditor);

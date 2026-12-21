@@ -1,4 +1,4 @@
-// custom:kpi-tile-card – one KPI as one card: icon, name, the value large, a sub line and a bar or a trend line.
+// custom:cards-kit-kpi-tile – one KPI as one card: icon, name, the value large, a sub line and a bar or a trend line.
 import { computeTile, rowsOf, tileHTML } from "./tile.js";
 import { historyPoints, historyRequest, mergePoints, trendConfig, trendPath, trendSVG } from "./trend.js";
 import { Motion } from "../motion/layer.js";
@@ -19,7 +19,7 @@ export class KpiTileCard extends HTMLElement {
   }
 
   static getConfigElement() {
-    return document.createElement("kpi-tile-card-editor");
+    return document.createElement("cards-kit-kpi-tile-editor");
   }
 
   /** A new card starts with the first numeric sensor that has a unit. */
@@ -195,4 +195,7 @@ export class KpiTileCard extends HTMLElement {
   }
 }
 
-if (!customElements.get("kpi-tile-card")) customElements.define("kpi-tile-card", KpiTileCard);
+if (!customElements.get("cards-kit-kpi-tile")) customElements.define("cards-kit-kpi-tile", KpiTileCard);
+// The name up to v0.5.0, kept so existing dashboards keep working. Only taken while no other card uses it; the
+// pickers offer the new name.
+if (!customElements.get("kpi-tile-card")) customElements.define("kpi-tile-card", class extends KpiTileCard {});

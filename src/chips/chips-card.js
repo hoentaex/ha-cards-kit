@@ -1,4 +1,4 @@
-// custom:chips-card – a row of small chips, in a section or as the view's header card. Alignment start, center, end
+// custom:cards-kit-chips – a row of small chips, in a section or as the view's header card. Alignment start, center, end
 // or justify; wrap or swipe when there are too many; every chip as tall as the tallest one shown.
 import { langOf } from "../shared.js";
 import { ALIGNMENTS, chipEntities, computeChip, justifyOf, rowTall } from "./chip.js";
@@ -16,7 +16,7 @@ export class ChipsCard extends HTMLElement {
   }
 
   static getConfigElement() {
-    return document.createElement("chips-card-editor");
+    return document.createElement("cards-kit-chips-editor");
   }
 
   /** A new card starts with the weather and the first numeric sensor that has a unit. */
@@ -157,4 +157,4 @@ export class ChipsCard extends HTMLElement {
   }
 }
 
-if (!customElements.get("chips-card")) customElements.define("chips-card", ChipsCard);
+if (!customElements.get("cards-kit-chips")) customElements.define("cards-kit-chips", ChipsCard);

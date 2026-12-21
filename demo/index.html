@@ -34,7 +34,7 @@
       .section > * { grid-column: span var(--gc, 12); grid-row: span var(--gr, 1); min-width: 0; }
       .heading { display: flex; align-items: flex-end; gap: 8px; padding: 0 4px 6px; font-size: 16px; font-weight: 500; }
       .heading svg { width: 20px; height: 20px; fill: var(--secondary-text-color); }
-      .section > chips-card { grid-row: auto; align-self: center; }
+      .section > cards-kit-chips { grid-row: auto; align-self: center; }
       /* Chips: the view's header (above the sections), labelled alignment rows, HA's badge row (left, top-aligned). */
       .chipbox { display: flex; flex-direction: column; gap: 10px; }
       .chipbox .label { font-size: 12px; color: var(--secondary-text-color); padding: 0 2px; }
@@ -95,7 +95,7 @@
           el.className = "section";
           el.innerHTML = `<div class="heading">${svg(sec.icon)}<span>${sec.title}</span></div>`;
           for (const config of sec.cards) {
-            const tag = config.type || "kpi-tile-card";
+            const tag = config.type || "cards-kit-kpi-tile";
             const card = document.createElement(tag);
             card.setConfig({ ...config, type: `custom:${tag}` });
             card.style.setProperty("--gc", config.grid_options.columns);
@@ -112,7 +112,7 @@
         box.dataset.group = "chips";
         $(theme).append(box);
         const make = (config) => {
-          const tag = config.type || "kpi-tile-card";
+          const tag = config.type || "cards-kit-kpi-tile";
           const el = document.createElement(tag);
           el.setConfig({ ...config, type: `custom:${tag}` });
           cards.push(el);

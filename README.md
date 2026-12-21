@@ -16,10 +16,10 @@
 
 Kleine Karten mit genau einer Aufgabe, alle in **einer** Datei:
 
-- **[KPI-Kachel](#kpi-kachel-customkpi-tile-card):** ein Wert groß, dazu Unterzeile und Balken oder Trendlinie.
-- **[Bogen-Kachel](#bogen-kachel-customgauge-tile-card):** ein Wert als offener Bogen, normal oder kompakt.
+- **[KPI-Kachel](#kpi-kachel-customcards-kit-kpi-tile):** ein Wert groß, dazu Unterzeile und Balken oder Trendlinie.
+- **[Bogen-Kachel](#bogen-kachel-customcards-kit-gauge-tile):** ein Wert als offener Bogen, normal oder kompakt.
 - **[Animation](#animation-beide-kacheln):** auf Wunsch sanfte Bewegung für beide, Standard ist aus.
-- **[Chips](#chips-customchips-card-und-customchip-badge):** kleine Pillen in einer Reihe oder einzeln in der
+- **[Chips](#chips-customcards-kit-chips-und-customcards-kit-chip-badge):** kleine Pillen in einer Reihe oder einzeln in der
   Badge-Zeile.
 
 Alles lässt sich im grafischen Editor einstellen, auf Deutsch und Englisch. Look und Farben passen zu den
@@ -49,7 +49,11 @@ nach `/config/www/` kopieren, unter **Einstellungen → Dashboards → ⋮ → R
 
 Benötigt Home Assistant 2024.11 oder neuer. Was sich je Version geändert hat, steht im [Changelog](CHANGELOG.md).
 
-### KPI-Kachel (`custom:kpi-tile-card`)
+Alle Karten heißen seit v0.5.1 `cards-kit-…`, damit sie nicht mit Karten anderer Projekte zusammenstoßen. Die alten
+Namen `custom:kpi-tile-card` und `custom:gauge-tile-card` funktionieren weiter, solange keine andere Karte sie
+belegt; für neue Karten besser die neuen Namen nehmen.
+
+### KPI-Kachel (`custom:cards-kit-kpi-tile`)
 
 Ein Wert als eine Karte: Icon, Name, der Wert groß, eine Unterzeile und unten ein Balken oder eine Trendlinie.
 Gedacht für die **Abschnitte-Ansicht** (Sections).
@@ -97,7 +101,7 @@ Fehlender Wert, hier die CPU:
 | `tap_action` | `more-info` | Aktionen von Home Assistant |
 
 ```yaml
-type: custom:kpi-tile-card
+type: custom:cards-kit-kpi-tile
 entity: sensor.heizoel_fuellstand
 name: Füllstand
 subline:
@@ -121,7 +125,7 @@ grid_options:
 | <img src="screenshots/trend-light.png" alt="KPI-Kacheln mit Trendlinie, helles Theme" width="420"> | <img src="screenshots/trend-unavailable-dark.png" alt="KPI-Kacheln mit Trendlinie, Strompreis über der Warnschwelle, dunkles Theme" width="420"> |
 
 ```yaml
-type: custom:kpi-tile-card
+type: custom:cards-kit-kpi-tile
 entity: sensor.strompreis
 digits: 3
 warn: { above: 0.3 }
@@ -133,7 +137,7 @@ grid_options:
   rows: 3
 ```
 
-### Bogen-Kachel (`custom:gauge-tile-card`)
+### Bogen-Kachel (`custom:cards-kit-gauge-tile`)
 
 Ein Wert als offener Bogen (270°, unten offen) mit dem Icon darin. Wie die KPI-Kachel eine Karte je Wert für die
 Abschnitte-Ansicht; Farben, Schwellen, Tippen und fehlende Werte verhalten sich gleich.
@@ -163,7 +167,7 @@ Links der Normalfall, rechts mit Warnungen und einem fehlenden Wert.
 | `tap_action` | `more-info` | Aktionen von Home Assistant |
 
 ```yaml
-type: custom:gauge-tile-card
+type: custom:cards-kit-gauge-tile
 entity: sensor.speicher_soc
 marker: sensor.speicher_reserve
 subline:
@@ -224,7 +228,7 @@ Mit einem Bereich (`bar: { max }`, beim Bogen `max`) folgt der Effekt dem Wert a
 „Bewegung reduzieren“ eingestellt, bewegt sich nichts. Außerhalb des Bildschirms pausieren die Effekte.
 
 ```yaml
-type: custom:kpi-tile-card
+type: custom:cards-kit-kpi-tile
 entity: sensor.pv_leistung
 icon: mdi:solar-power
 bar: { max: 10 }
@@ -233,16 +237,16 @@ animation:
   intensity: subtle
 ```
 
-### Chips (`custom:chips-card` und `custom:chip-badge`)
+### Chips (`custom:cards-kit-chips` und `custom:cards-kit-chip-badge`)
 
 Kleine Pillen im Look der Kacheln: der runde, getönte Icon-Punkt, daneben der Wert. Auf Wunsch steht der Name als
 zweite Zeile darüber. Es gibt sie an drei Plätzen:
 
 | Platz | Karte | Ausrichtung |
 |---|---|---|
-| Reihe in einer Sektion | `custom:chips-card`, über die volle Breite | Links, Mitte, Rechts, Verteilt |
+| Reihe in einer Sektion | `custom:cards-kit-chips`, über die volle Breite | Links, Mitte, Rechts, Verteilt |
 | Reihe oben in der Ansicht, wo sonst Überschrift und Badges stehen | dieselbe Karte als Kopfzeilen-Karte | Links, Mitte, Rechts, Verteilt |
-| Einzeln in der Badge-Zeile, neben den Badges von Home Assistant | `custom:chip-badge` | legt Home Assistant fest (Links, Mitte oder Responsiv) |
+| Einzeln in der Badge-Zeile, neben den Badges von Home Assistant | `custom:cards-kit-chip-badge` | legt Home Assistant fest (Links, Mitte oder Responsiv) |
 
 | Hell | Dunkel |
 |---|---|
@@ -292,7 +296,7 @@ Eine Wetter-Entity zeigt die Temperatur.
 
 ```yaml
 # Reihe in einer Sektion
-type: custom:chips-card
+type: custom:cards-kit-chips
 alignment: justify
 pulse: true
 chips:
@@ -313,14 +317,14 @@ chips:
 # Dieselbe Reihe oben in der Ansicht (Sektionen-Ansicht, Raw-Konfigurationseditor)
 header:
   card:
-    type: custom:chips-card
+    type: custom:cards-kit-chips
     alignment: end
     chips:
       - entity: weather.home
 
 # Ein einzelner Chip in der Badge-Zeile
 badges:
-  - type: custom:chip-badge
+  - type: custom:cards-kit-chip-badge
     entity: sensor.strompreis
     show_name: true
     warn: { above: 0.30 }
@@ -349,10 +353,10 @@ badges:
 
 Small single-purpose cards, all in **one** file:
 
-- **[KPI tile](#kpi-tile-customkpi-tile-card):** one value large, with a sub line and a bar or a trend line.
-- **[Gauge tile](#gauge-tile-customgauge-tile-card):** one value as an open arc, normal or compact.
+- **[KPI tile](#kpi-tile-customcards-kit-kpi-tile):** one value large, with a sub line and a bar or a trend line.
+- **[Gauge tile](#gauge-tile-customcards-kit-gauge-tile):** one value as an open arc, normal or compact.
 - **[Animation](#animation-both-tiles):** optional soft motion for both, off by default.
-- **[Chips](#chips-customchips-card-and-customchip-badge):** small pills in a row, or single ones in the badge row.
+- **[Chips](#chips-customcards-kit-chips-and-customcards-kit-chip-badge):** small pills in a row, or single ones in the badge row.
 
 Everything can be set in the visual editor, in English and German. Look and colors match the sibling cards linked
 above.
@@ -376,7 +380,11 @@ Resources**, reload the browser.
 
 Needs Home Assistant 2024.11 or newer. The [changelog](CHANGELOG.md) lists what changed in each version.
 
-### KPI tile (`custom:kpi-tile-card`)
+Since v0.5.1 every card is named `cards-kit-…`, so it cannot clash with cards of other projects. The old names
+`custom:kpi-tile-card` and `custom:gauge-tile-card` keep working while no other card takes them; new cards should use
+the new names.
+
+### KPI tile (`custom:cards-kit-kpi-tile`)
 
 One value as one card: icon, name, the value large, a sub line and at the bottom a bar or a trend line. Made for
 the **sections view**.
@@ -414,7 +422,7 @@ In the masonry view each tile is as wide as the column; use a `grid` card to put
 | `tap_action` | `more-info` | Home Assistant actions |
 
 ```yaml
-type: custom:kpi-tile-card
+type: custom:cards-kit-kpi-tile
 entity: sensor.oil_level
 name: Oil level
 subline:
@@ -438,7 +446,7 @@ With a trend line:
 | <img src="screenshots/trend-light.png" alt="KPI tiles with a trend line, light theme" width="420"> | <img src="screenshots/trend-unavailable-dark.png" alt="KPI tiles with a trend line, electricity price above the warning threshold, dark theme" width="420"> |
 
 ```yaml
-type: custom:kpi-tile-card
+type: custom:cards-kit-kpi-tile
 entity: sensor.electricity_price
 digits: 3
 warn: { above: 0.3 }
@@ -447,7 +455,7 @@ trend:
   color: blue
 ```
 
-### Gauge tile (`custom:gauge-tile-card`)
+### Gauge tile (`custom:cards-kit-gauge-tile`)
 
 One value as an open arc (270°, open at the bottom) with the icon inside; one card per value like the KPI tile,
 with the same colors, thresholds, tap action and missing-value behaviour.
@@ -475,7 +483,7 @@ with the same colors, thresholds, tap action and missing-value behaviour.
 | `tap_action` | `more-info` | Home Assistant actions |
 
 ```yaml
-type: custom:gauge-tile-card
+type: custom:cards-kit-gauge-tile
 entity: sensor.battery_soc
 marker: sensor.battery_reserve
 warn: { below: 30 }
@@ -530,7 +538,7 @@ With a range (`bar: { max }`, for the gauge `max`) the effect follows the value 
 device's "reduce motion" setting; effects pause off screen.
 
 ```yaml
-type: custom:kpi-tile-card
+type: custom:cards-kit-kpi-tile
 entity: sensor.solar_power
 icon: mdi:solar-power
 bar: { max: 10 }
@@ -539,16 +547,16 @@ animation:
   intensity: subtle
 ```
 
-### Chips (`custom:chips-card` and `custom:chip-badge`)
+### Chips (`custom:cards-kit-chips` and `custom:cards-kit-chip-badge`)
 
 Small pills in the look of the tiles: the round tinted icon dot, the value beside it. Optionally the name sits above
 it as a second line. They come in three places:
 
 | Place | Card | Alignment |
 |---|---|---|
-| A row in a section | `custom:chips-card`, full width | left, center, right, spread |
+| A row in a section | `custom:cards-kit-chips`, full width | left, center, right, spread |
 | A row at the top of the view, where heading and badges sit | the same card as the header card | left, center, right, spread |
-| Single chips in the badge row, next to Home Assistant's badges | `custom:chip-badge` | set by Home Assistant (left, center or responsive) |
+| Single chips in the badge row, next to Home Assistant's badges | `custom:cards-kit-chip-badge` | set by Home Assistant (left, center or responsive) |
 
 | Light | Dark |
 |---|---|
@@ -596,7 +604,7 @@ A weather entity shows its temperature.
 
 ```yaml
 # A row in a section
-type: custom:chips-card
+type: custom:cards-kit-chips
 alignment: justify
 pulse: true
 chips:
@@ -617,14 +625,14 @@ chips:
 # The same row at the top of the view (sections view, raw configuration editor)
 header:
   card:
-    type: custom:chips-card
+    type: custom:cards-kit-chips
     alignment: end
     chips:
       - entity: weather.home
 
 # A single chip in the badge row
 badges:
-  - type: custom:chip-badge
+  - type: custom:cards-kit-chip-badge
     entity: sensor.electricity_price
     show_name: true
     warn: { above: 0.30 }

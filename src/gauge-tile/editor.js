@@ -192,5 +192,5 @@ export class GaugeTileCardEditor extends HTMLElement {
   }
 }
 
-if (typeof customElements !== "undefined" && !customElements.get("gauge-tile-card-editor"))
-  customElements.define("gauge-tile-card-editor", GaugeTileCardEditor);
+if (typeof customElements !== "undefined" && !customElements.get("cards-kit-gauge-tile-editor"))
+  customElements.define("cards-kit-gauge-tile-editor", GaugeTileCardEditor);

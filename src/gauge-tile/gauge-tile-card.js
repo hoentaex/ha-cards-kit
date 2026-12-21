@@ -1,4 +1,4 @@
-// custom:gauge-tile-card – one value as an open arc: normal (arc centered, value and name below) or compact.
+// custom:cards-kit-gauge-tile – one value as an open arc: normal (arc centered, value and name below) or compact.
 import { computeGauge, gaugeHTML, gaugeRows, gridOptionsOf } from "./gauge.js";
 import { Motion } from "../motion/layer.js";
 import { patch } from "../motion/patch.js";
@@ -16,7 +16,7 @@ export class GaugeTileCard extends HTMLElement {
   }
 
   static getConfigElement() {
-    return document.createElement("gauge-tile-card-editor");
+    return document.createElement("cards-kit-gauge-tile-editor");
   }
 
   /** A new card starts with the first sensor in %, else the first numeric sensor with a unit. */
@@ -141,4 +141,7 @@ export class GaugeTileCard extends HTMLElement {
   }
 }
 
-if (!customElements.get("gauge-tile-card")) customElements.define("gauge-tile-card", GaugeTileCard);
+if (!customElements.get("cards-kit-gauge-tile")) customElements.define("cards-kit-gauge-tile", GaugeTileCard);
+// The name up to v0.5.0, kept so existing dashboards keep working. Only taken while no other card uses it; the
+// pickers offer the new name.
+if (!customElements.get("gauge-tile-card")) customElements.define("gauge-tile-card", class extends GaugeTileCard {});

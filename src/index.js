@@ -10,18 +10,22 @@ const DOCS = "https://github.com/hoentaex/ha-cards-kit";
 
 window.customCards = window.customCards || [];
 for (const [type, name, description] of [
-  ["kpi-tile-card", "KPI Tile", "One value as a tile: icon, name, the value large, a sub line and a bar."],
-  ["gauge-tile-card", "Gauge Tile", "One value as an open arc with the icon inside: normal or compact."],
-  ["chips-card", "Chips", "A row of small chips: left, center, right or spread; in a section or as the view's header."],
+  ["cards-kit-kpi-tile", "KPI Tile", "One value as a tile: icon, name, the value large, a sub line and a bar."],
+  ["cards-kit-gauge-tile", "Gauge Tile", "One value as an open arc with the icon inside: normal or compact."],
+  [
+    "cards-kit-chips",
+    "Chips",
+    "A row of small chips: left, center, right or spread; in a section or as the view's header.",
+  ],
 ]) {
   if (!window.customCards.some((c) => c.type === type))
     window.customCards.push({ type, name, description, preview: true, documentationURL: DOCS });
 }
 
 window.customBadges = window.customBadges || [];
-if (!window.customBadges.some((b) => b.type === "chip-badge"))
+if (!window.customBadges.some((b) => b.type === "cards-kit-chip-badge"))
   window.customBadges.push({
-    type: "chip-badge",
+    type: "cards-kit-chip-badge",
     name: "Chip",
     description: "One chip in the badge row, in the look of the kit's tiles.",
     preview: true,
