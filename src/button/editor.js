@@ -1,6 +1,7 @@
 // Visual editors (ha-form) of the button and the button bar. Sub line fields map like the KPI tile's. Keys the editors
 // do not know (grid_options, visibility, …) are kept.
-import { FormEditor } from "../chips/editor.js";
+import { dirSelector, FormEditor, labelFor as chipLabel, thresholdFromForm, thresholdToForm } from "../chips/editor.js";
+import { ALERTS, LEVELS } from "./checks.js";
 import {
   fromFormData as kpiFromForm,
   helperFor as kpiHelper,
@@ -22,6 +23,24 @@ const LABELS = {
     g_value: "Wert",
     items: "Einträge",
     state: "Option",
+    g_checks: "Prüfungen",
+    checks: "Prüfungen",
+    alert: "Bei einem Problem",
+    al_band: "Meldeband – Grund unten im Button",
+    al_motif: "Motivwechsel – Warnzeichen statt Motiv",
+    pulse: "Pulsieren bei kritisch",
+    ck_text: "Text bei einem Problem",
+    ck_ok: "In Ordnung bei Zustand",
+    ck_level: "Sonst",
+    lv_hint: "Hinweis",
+    lv_warn: "Warnung",
+    lv_bad: "Kritisch",
+    hint_dir: "Hinweis wenn",
+    h_checks: "Die schlimmste Meldung wird gezeigt; „nicht verfügbar“ gilt immer als Warnung",
+    h_pulse: "Ein sanfter Ring um den Button; aus bei „Bewegung reduzieren“",
+    h_ck_text: "Kurz halten, z. B. „Gateway offline“; leer: Name der Entity",
+    h_ck_ok: "z. B. on oder up (mehrere mit Komma); jeder andere Zustand ist ein Problem",
+    h_ck_value: "Zahl, Entity oder bei „Zustand ist“ z. B. off (mehrere mit Komma)",
     h_look: "Größe im Layout-Tab: ab 2 Reihen groß, bei 1 Reihe kompakt",
     h_hold: "Löst erst nach 1 Sekunde Halten aus, z. B. für Garagentor oder Neustart",
     h_tap_action: "Schlösser und Tore schalten ohne eigene Aktion nur zusammen mit „Zum Auslösen halten“",
@@ -40,6 +59,24 @@ const LABELS = {
     g_value: "Value",
     items: "Entries",
     state: "Option",
+    g_checks: "Checks",
+    checks: "Checks",
+    alert: "On a problem",
+    al_band: "Band – the reason at the bottom",
+    al_motif: "Motif – a warning sign in place of the motif",
+    pulse: "Pulse when critical",
+    ck_text: "Text on a problem",
+    ck_ok: "Fine when the state is",
+    ck_level: "Else",
+    lv_hint: "Hint",
+    lv_warn: "Warning",
+    lv_bad: "Critical",
+    hint_dir: "Hint when",
+    h_checks: "The worst one is shown; “unavailable” always counts as a warning",
+    h_pulse: "A soft ring around the button; off with “reduce motion”",
+    h_ck_text: "Keep it short, e.g. “Gateway offline”; empty: the entity's name",
+    h_ck_ok: "e.g. on or up (several with commas); any other state is a problem",
+    h_ck_value: "A number, an entity, or for “state is” e.g. off (several with commas)",
     h_look: "Size in the Layout tab: large from 2 rows, compact at 1 row",
     h_hold: "Only runs after being held for 1 second, e.g. for a garage door or a restart",
     h_tap_action: "Locks and gates without an own action only switch together with “Hold to run”",
@@ -47,7 +84,15 @@ const LABELS = {
     h_state: "Only for a select (input_select): choose this option",
   },
 };
-const HELPERS = { look: "h_look", hold: "h_hold", tap_action: "h_tap_action", items: "h_items", state: "h_state" };
+const HELPERS = {
+  look: "h_look",
+  hold: "h_hold",
+  tap_action: "h_tap_action",
+  items: "h_items",
+  state: "h_state",
+  checks: "h_checks",
+  pulse: "h_pulse",
+};
 const L = (lang) => LABELS[lang] || LABELS.en;
 
 export const labelFor = (lang, name) => L(lang)[name] ?? kpiLabel(lang, name);
@@ -64,6 +109,58 @@ const group = (title, schema) => ({ type: "expandable", name: "", title, flatten
 const text = (name) => ({ name, selector: { text: {} } });
 const bool = (name) => ({ name, selector: { boolean: {} } });
 const select = (name, options, mode = "dropdown") => ({ name, selector: { select: { mode, options } } });
+
+/** One check in the list dialog: what is fine, else thresholds per level. */
+const checksField = (lang) => {
+  const T = L(lang);
+  const dir = dirSelector({
+    above: chipLabel(lang, "above"),
+    below: chipLabel(lang, "below"),
+    state: chipLabel(lang, "state"),
+  });
+  const levels = { select: { mode: "dropdown", options: LEVELS.map((v) => ({ value: v, label: T[`lv_${v}`] })) } };
+  const fields = {
+    entity: { selector: { entity: {} }, label: labelFor(lang, "entity") },
+    text: { selector: { text: {} }, label: T.ck_text, description: T.h_ck_text },
+    ok: { selector: { text: {} }, label: T.ck_ok, description: T.h_ck_ok },
+    level: { selector: levels, label: T.ck_level },
+  };
+  for (const lv of [...LEVELS].reverse()) {
+    fields[`${lv}_dir`] = { selector: dir, label: lv === "hint" ? T.hint_dir : chipLabel(lang, `${lv}_dir`) };
+    fields[`${lv}_value`] = { selector: { text: {} }, label: chipLabel(lang, "warn_value"), description: T.h_ck_value };
+  }
+  return {
+    name: "checks",
+    selector: { object: { multiple: true, label_field: "entity", description_field: "text", fields } },
+  };
+};
+
+const CHECK_KEYS = ["entity", "text", "ok", "level", ...LEVELS];
+
+/** One check → flat form data, and back (defaults and empty fields dropped, unknown keys of `base` kept). */
+export const checkToForm = (c = {}) => {
+  const d = { level: LEVELS.includes(c?.level) ? c.level : "bad" };
+  for (const k of ["entity", "text"]) if (filled(c?.[k])) d[k] = c[k];
+  if (filled(c?.ok)) d.ok = [].concat(c.ok).join(", ");
+  for (const lv of LEVELS) {
+    const th = thresholdToForm(c?.[lv]);
+    d[`${lv}_dir`] = th.dir;
+    if (th.value !== undefined) d[`${lv}_value`] = th.value;
+  }
+  return d;
+};
+export const checkFromForm = (d = {}, base = {}) => {
+  const c = Object.fromEntries(Object.entries(base || {}).filter(([k]) => !CHECK_KEYS.includes(k)));
+  for (const k of ["entity", "text"]) if (filled(d[k])) c[k] = d[k];
+  const ok = thresholdFromForm("state", d.ok)?.state;
+  if (filled(ok)) c.ok = ok;
+  if (filled(ok) && filled(d.level) && d.level !== "bad") c.level = d.level;
+  for (const lv of LEVELS) {
+    const th = thresholdFromForm(d[`${lv}_dir`], d[`${lv}_value`]);
+    if (th) c[lv] = th;
+  }
+  return c;
+};
 
 export const buttonSchema = (lang, data = {}) => {
   const K = (n) => kpiLabel(lang, n);
@@ -105,11 +202,23 @@ export const buttonSchema = (lang, data = {}) => {
       bool("hide_state"),
       grid(text("unit"), { name: "digits", selector: { number: { min: 0, max: 6, step: 1, mode: "box" } } }),
     ]),
-    ...(link ? [group(K("g_subline"), subline)] : []),
+    ...(link
+      ? [
+          group(K("g_subline"), subline),
+          group(L(lang).g_checks, [
+            checksField(lang),
+            select(
+              "alert",
+              ALERTS.map((v) => ({ value: v, label: L(lang)[`al_${v}`] })),
+            ),
+            bool("pulse"),
+          ]),
+        ]
+      : []),
   ];
 };
 
-const BUTTON_KEYS = ["look", "active", "hold", "show_state"];
+const BUTTON_KEYS = ["look", "active", "hold", "show_state", "checks", "alert", "pulse"];
 
 /** Button config → flat form data. `last`: a sub line source chosen while its field is still empty. */
 export const buttonToForm = (config = {}, last) => {
@@ -121,6 +230,9 @@ export const buttonToForm = (config = {}, last) => {
   d.active = config.active === "icon" ? "icon" : "fill";
   d.hold = config.hold === true;
   d.hide_state = config.show_state === false;
+  d.checks = (Array.isArray(config.checks) ? config.checks : []).map(checkToForm);
+  d.alert = ALERTS.includes(config.alert) ? config.alert : ALERTS[0];
+  d.pulse = config.pulse === true;
   return d;
 };
 
@@ -130,6 +242,11 @@ export const buttonFromForm = (d, base = {}) => {
   const config = kpiFromForm({ ...d, bar_type: "none", tap_action: undefined }, rest);
   if (d.look !== "link") delete config.subline;
   if (d.look !== "link" && d.active === "icon") config.active = "icon";
+  if (d.look === "link") {
+    if (d.checks?.length) config.checks = d.checks.map((c, i) => checkFromForm(c, base.checks?.[i]));
+    if (filled(d.alert) && d.alert !== ALERTS[0]) config.alert = d.alert;
+    if (d.pulse === true) config.pulse = true;
+  }
   if (d.hold === true) config.hold = true;
   if (d.hide_state === true) config.show_state = false;
   if (d.tap_action?.action) config.tap_action = d.tap_action;

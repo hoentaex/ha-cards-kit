@@ -1,5 +1,6 @@
 // Renders the demo page at a fixed time (20 Nov 2026, 19:00 Berlin) and saves the README screenshots: the three demo
-// sections in light and dark, the Proxmox section with an unavailable CPU sensor, the animation section, the chips and the buttons.
+// sections in light and dark, the Proxmox section with an unavailable CPU sensor, the animation section, the chips, the buttons and
+// the link buttons with checks.
 // Usage: npm run screenshots
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -76,6 +77,11 @@ try {
   for (const theme of ["light", "dark"]) {
     await chips.locator(`#${theme} .group[data-group="chips"]`).screenshot({ path: shot(`chips-${theme}`) });
     console.log(`saved screenshots/chips-${theme}.png`);
+  }
+  // Link buttons with checks, still in the Störfall state.
+  for (const theme of ["light", "dark"]) {
+    await chips.locator(`#${theme} .group[data-group="status"]`).screenshot({ path: shot(`status-${theme}`) });
+    console.log(`saved screenshots/status-${theme}.png`);
   }
   // The buttons, without the Störfall switch.
   await chips.goto(`http://127.0.0.1:${port}/demo/?lang=de`);

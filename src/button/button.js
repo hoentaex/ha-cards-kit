@@ -3,8 +3,11 @@
 // Two looks. "switch": the whole tile is the switch, on = the tile's color. A light tint is not used for "on", as it
 // means a warning on the kit's tiles. "link": leads to another page, with a live value of it. Both use the KPI tile's
 // structure and type scale: small name over the value; without a value the name takes the value's place.
+// A link can also check whether all is well behind it (checks.js) and then shows the reason: as a band at the bottom, or
+// as a warning sign in place of its motif.
 import { cssColor, esc, langOf, localeOf } from "../shared.js";
 import { chipColor, chipValue, isActive } from "../chips/chip.js";
+import { ALERTS, bandHTML, checkEntities, computeStatus, LEVEL_COLOR, LEVEL_ICON, statusLine } from "./checks.js";
 import { rowsOf, sublineOf, STRINGS as TILE_STRINGS } from "../kpi-tile/tile.js";
 
 export const STRINGS = {
@@ -71,6 +74,29 @@ const shownValue = (hass, st, locale, digits) => {
  * tapped (a link also without a state, as it still leads to its page).
  */
 export function computeButton(config, hass, now = Date.now()) {
+  const b = computeBase(config, hass, now);
+  const lang = langOf(hass, config);
+  const status = b.look === "link" ? computeStatus(config, hass, localeOf(hass, lang), lang, now) : null;
+  if (!status) return b;
+  if (!status.level) return { ...b, status, sub: b.rows > 1 && !b.na ? b.sub || "OK" : "" };
+  const { level } = status;
+  // Warn and bad color the card like the kit's tiles; a hint keeps it neutral.
+  const out = {
+    ...b,
+    status,
+    level,
+    alert: ALERTS.includes(config.alert) ? config.alert : ALERTS[0],
+    pulse: config.pulse === true && level === "bad",
+    color: level === "hint" ? b.color : LEVEL_COLOR[level],
+    levelColor: LEVEL_COLOR[level],
+    sub: "",
+  };
+  if (out.alert === "band" && b.rows > 1) return out;
+  // The sign and the reason take the place of icon and value (at 1 row in both variants).
+  return { ...out, na: false, icon: LEVEL_ICON[level], value: status.text, unit: "", sub: statusLine(status) };
+}
+
+function computeBase(config, hass, now) {
   const c = config || {};
   const lang = langOf(hass, c);
   const locale = localeOf(hass, lang);
@@ -131,6 +157,7 @@ export const buttonClass = (b) =>
     b.value ? "" : "solo",
     b.hold && b.act ? "hold" : "",
     b.act ? "act" : "",
+    ...(b.level ? [b.level, b.alert, "alert", b.pulse ? "pulse" : ""] : []),
   ]
     .filter(Boolean)
     .join(" ");
@@ -138,14 +165,27 @@ export const buttonClass = (b) =>
 /** The text block. `note` replaces the value for a moment (hold hint, done). */
 export function buttonText(b, note = "") {
   const value = note || b.value;
-  const sub = b.sub && b.rows > 1 ? `<span class="ks">${esc(b.sub)}</span>` : "";
+  const sub =
+    b.sub && b.rows > 1
+      ? `<span class="ks">${b.status && !b.level ? '<span data-icon="mdi:check"></span>' : ""}${esc(b.sub)}</span>`
+      : "";
   if (!value) return `<span class="kv">${esc(b.name)}</span>${sub}`;
   const unit = !note && b.unit ? `<small>${esc(b.unit)}</small>` : "";
   return `<span class="kk">${esc(b.name)}</span><span class="kv">${esc(value)}${unit}</span>${sub}`;
 }
 
+/** The band at the bottom, "" when there is none. */
+export const buttonBand = (b) => (b.level && b.alert === "band" && b.rows > 1 ? bandHTML(b.status) : "");
+
 /** What a screen reader says and the tooltip shows. */
-export const buttonLabel = (b) => [b.name, [b.value, b.unit].filter(Boolean).join(" ")].filter(Boolean).join(": ");
+export const buttonLabel = (b) => {
+  const value = [b.value, b.unit].filter(Boolean).join(" ");
+  const why = b.level ? [b.status.text, b.status.detail, b.status.more ? `+${b.status.more}` : ""] : [];
+  return [b.name, [value === b.status?.text ? "" : value, ...why].filter(Boolean).join(", ")]
+    .filter(Boolean)
+    .join(": ");
+};
 
 /** Entity ids the button reads. */
-export const buttonEntities = (c) => [c?.entity, c?.subline?.entity].filter((v) => typeof v === "string" && v);
+export const buttonEntities = (c) =>
+  [c?.entity, c?.subline?.entity, ...checkEntities(c)].filter((v) => typeof v === "string" && v);

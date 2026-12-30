@@ -53,7 +53,7 @@
     </div>
     <script type="module">
       import { MDI } from "./icons.js";
-      import { BUTTON_SECTIONS, CHIP_SECTIONS, GAUGE_SECTIONS, makeHass, MOTION_SECTIONS, SECTIONS } from "./mock.js";
+      import { BUTTON_SECTIONS, CHIP_SECTIONS, GAUGE_SECTIONS, makeHass, MOTION_SECTIONS, SECTIONS, STATUS_SECTIONS } from "./mock.js";
 
       // Stand-ins for Home Assistant's ha-card and ha-state-icon.
       customElements.define(
@@ -91,7 +91,7 @@
       $("cpuOff").checked = q.get("cpuOff") === "1";
       const cards = [];
       for (const theme of ["light", "dark"]) {
-        for (const [group, list] of [["kpi", SECTIONS], ["gauge", GAUGE_SECTIONS], ["motion", MOTION_SECTIONS], ["buttons", BUTTON_SECTIONS]]) {
+        for (const [group, list] of [["kpi", SECTIONS], ["gauge", GAUGE_SECTIONS], ["motion", MOTION_SECTIONS], ["buttons", BUTTON_SECTIONS], ["status", STATUS_SECTIONS]]) {
         const box = document.createElement("div");
         box.className = "group";
         box.dataset.group = group;

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0 (2026-12-30)
+
+- **Buttons with checks:** a link button can show whether all is well behind it. `checks` is a list of entities with what
+  is fine (`ok`) or with thresholds (`hint`, `warn`, `bad`); the worst one is shown, an unavailable entity always warns.
+- **Two ways to show a problem (`alert`):**
+  - `band` (default): the value stays, a band at the bottom names the reason and since when. It is always the same height,
+    so buttons next to each other line up.
+  - `motif`: a warning sign takes the place of the motif, the reason that of the value.
+- Warnings and critical states tint border, surface and value as on the KPI and gauge tiles; a hint stays neutral.
+- **`pulse: true`:** a soft ring around the button while critical; off by default.
+- Editor group "Checks", demo section, screenshots and 8 new tests.
+
 ## 0.6.0 (2026-12-30)
 
 - **`custom:cards-kit-button`**: one button as one card, for what Home Assistant's own tile card does not cover:

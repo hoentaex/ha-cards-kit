@@ -2,7 +2,9 @@
 // "link"). With `hold` it only acts after being held for a second.
 import { langOf } from "../shared.js";
 import { rowsOf } from "../kpi-tile/tile.js";
+import { ALERTS, hasChecks } from "./checks.js";
 import {
+  buttonBand,
   buttonClass,
   buttonEntities,
   buttonLabel,
@@ -51,6 +53,9 @@ export class ButtonCard extends HTMLElement {
     if (!config || typeof config !== "object") throw new Error("Invalid configuration");
     if (config.look !== undefined && !LOOKS.includes(config.look))
       throw new Error(`look must be one of ${LOOKS.join(", ")}`);
+    if (config.checks !== undefined && !Array.isArray(config.checks)) throw new Error("checks must be a list");
+    if (config.alert !== undefined && !ALERTS.includes(config.alert))
+      throw new Error(`alert must be one of ${ALERTS.join(", ")}`);
     this._config = { ...config };
     this._stop();
     this._setNote("");
@@ -85,9 +90,9 @@ export class ButtonCard extends HTMLElement {
   }
 
   connectedCallback() {
-    // The "x minutes ago" sub line ages without a state change.
+    // The "x minutes ago" sub line and the "for x min" of a problem age without a state change.
     this._timer ??= setInterval(() => {
-      if (this._config?.subline?.last_changed) this._render();
+      if (this._config?.subline?.last_changed || hasChecks(this._config)) this._render();
     }, 60_000);
   }
 
@@ -129,7 +134,7 @@ export class ButtonCard extends HTMLElement {
     const key = `${big}|${b.look === "link"}`;
     if (key === this._layoutKey) return;
     this._layoutKey = key;
-    this._card.innerHTML = `<span class="run"></span><span class="${big ? "ghost" : "ki"}"></span><div class="tx"></div>${
+    this._card.innerHTML = `<span class="run"></span><span class="${big ? "ghost" : "ki"}"></span><div class="tx"></div><div class="bd"></div>${
       b.look === "link" && !big ? '<span class="go"></span>' : ""
     }`;
     this._icon = document.createElement("ha-state-icon");
@@ -142,6 +147,18 @@ export class ButtonCard extends HTMLElement {
       go.append(arrow);
     }
     this._html = "";
+    this._bandHtml = "";
+  }
+
+  /** Sets a part's HTML when it changed and puts its icons in. */
+  _fill(sel, html) {
+    const el = this._card.querySelector(sel);
+    el.innerHTML = html;
+    for (const slot of el.querySelectorAll("[data-icon]")) {
+      const icon = document.createElement("ha-icon");
+      icon.icon = slot.dataset.icon;
+      slot.append(icon);
+    }
   }
 
   _render() {
@@ -153,10 +170,16 @@ export class ButtonCard extends HTMLElement {
     const card = this._card;
     card.className = `${buttonClass(b)}${this._hold ? " holding" : ""}`;
     card.style.setProperty("--c", b.color);
+    card.style.setProperty("--s", b.levelColor || b.color);
     const html = buttonText(b, this._note);
     if (html !== this._html) {
       this._html = html;
-      card.querySelector(".tx").innerHTML = html;
+      this._fill(".tx", html);
+    }
+    const band = buttonBand(b);
+    if (band !== this._bandHtml) {
+      this._bandHtml = band;
+      this._fill(".bd", band);
     }
     const label = buttonLabel(b);
     card.title = label;

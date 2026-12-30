@@ -367,6 +367,50 @@ sind die der KPI-Kachel: Name klein, Wert groß.
 Ohne `tap_action` schaltet ein Schalter um (Licht, Schalter, Lüfter, Szene, Skript, Taste …). **Schlösser, Rollläden,
 Tore und Ventile** schalten so nur zusammen mit `hold: true`, sonst öffnet Tippen die Details.
 
+**Prüfungen (nur Link):** Ein Link-Button kann zeigen, ob auf der Zielseite alles in Ordnung ist. Die schlimmste Meldung
+gewinnt, weitere stehen als „+1“ dabei.
+
+| Hell | Dunkel |
+|---|---|
+| <img src="screenshots/status-light.png" alt="Buttons mit Prüfungen" width="420"> | <img src="screenshots/status-dark.png" alt="Buttons mit Prüfungen" width="420"> |
+
+| Option | Standard | Bedeutung |
+|---|---|---|
+| `checks` | – | Liste der Prüfungen, siehe unten |
+| `alert` | `band` | `band`: Meldeband mit Grund und Dauer, immer gleich hoch; `motif`: Warnzeichen statt Motiv, der Grund ersetzt den Wert |
+| `pulse` | `false` | sanfter Ring um den Button, nur bei „kritisch“ |
+
+| In einer Prüfung | Bedeutung |
+|---|---|
+| `entity` | was geprüft wird |
+| `ok` | Zustand, der in Ordnung ist (oder eine Liste); jeder andere ist ein Problem |
+| `level` | Stufe, wenn `ok` nicht zutrifft: `hint`, `warn` oder `bad` (Standard) |
+| `hint`, `warn`, `bad` | Schwelle `{ above }`, `{ below }` oder `{ state }`, wie bei den Chips |
+| `text` | kurzer Grund, sonst der Name der Entity |
+
+- „Nicht verfügbar“, „unbekannt“ und nicht gefundene Entities zählen immer als Warnung, nie als in Ordnung.
+- Warnung und kritisch färben den Button wie die KPI- und Bogen-Kachel, ein Hinweis lässt ihn neutral.
+- Bei 1 Reihe ist kein Platz für das Band: Dort ersetzen Warnzeichen und Grund immer Icon und Wert.
+- Die Dauer zählt ab der letzten Zustandsänderung. Nach einem Neustart von Home Assistant beginnt sie neu. Bei Schwellen auf
+  Zahlen steht stattdessen der Messwert.
+
+```yaml
+type: custom:cards-kit-button
+name: Netzwerk
+icon: mdi:network
+color: grey
+alert: band
+pulse: true
+checks:
+  - entity: sensor.gateway_status
+    ok: up
+    text: Gateway offline
+  - entity: sensor.internet_ping
+    warn: { above: 100 }
+    text: Internet langsam
+tap_action: { action: navigate, navigation_path: /haus/netzwerk }
+```
+
 **Leiste:** `color` und die Liste `items`. Ein Eintrag hat `name`, `icon`, `color`, `entity`, `state`, `tap_action`:
 
 | Eintrag | Einstellung | Markiert, wenn |
@@ -752,6 +796,50 @@ tile: small name, large value.
 
 Without `tap_action` a switch toggles (light, switch, fan, scene, script, button …). **Locks, covers and valves** only
 do so together with `hold: true`, else a tap opens the details.
+
+**Checks (link only):** a link button can show whether all is well on its page. The worst one is shown, further ones as
+"+1".
+
+| Light | Dark |
+|---|---|
+| <img src="screenshots/status-light.png" alt="Buttons with checks" width="420"> | <img src="screenshots/status-dark.png" alt="Buttons with checks" width="420"> |
+
+| Option | Default | Meaning |
+|---|---|---|
+| `checks` | – | list of checks, see below |
+| `alert` | `band` | `band`: a band with reason and duration, always the same height; `motif`: a warning sign in place of the motif, the reason in place of the value |
+| `pulse` | `false` | a soft ring around the button, only while critical |
+
+| In a check | Meaning |
+|---|---|
+| `entity` | what is checked |
+| `ok` | the state that is fine (or a list); any other is a problem |
+| `level` | level when `ok` does not match: `hint`, `warn` or `bad` (default) |
+| `hint`, `warn`, `bad` | threshold `{ above }`, `{ below }` or `{ state }`, as on the chips |
+| `text` | short reason, else the entity's name |
+
+- Unavailable, unknown and missing entities always count as a warning, never as fine.
+- Warning and critical color the button like the KPI and gauge tiles, a hint keeps it neutral.
+- At 1 row there is no room for the band: sign and reason always take the place of icon and value.
+- The duration counts from the last state change and starts anew when Home Assistant restarts. For thresholds on numbers the
+  reading is shown instead.
+
+```yaml
+type: custom:cards-kit-button
+name: Network
+icon: mdi:network
+color: grey
+alert: band
+pulse: true
+checks:
+  - entity: sensor.gateway_status
+    ok: up
+    text: Gateway offline
+  - entity: sensor.internet_ping
+    warn: { above: 100 }
+    text: Slow internet
+tap_action: { action: navigate, navigation_path: /home/network }
+```
 
 **Bar:** `color` and the list `items`. An entry has `name`, `icon`, `color`, `entity`, `state`, `tap_action`:
 

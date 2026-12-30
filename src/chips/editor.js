@@ -104,7 +104,7 @@ export const helperFor = (lang, name) => (HELP[name] ? (LABELS[lang] || LABELS.e
 
 const options = (L, keys, prefix) => keys.map((k) => ({ value: k, label: L[`${prefix}${k}`] }));
 const select = (L, keys, prefix) => ({ select: { mode: "dropdown", options: options(L, keys, prefix) } });
-const dirSelector = (L) => ({
+export const dirSelector = (L) => ({
   select: {
     mode: "dropdown",
     options: [
@@ -195,7 +195,7 @@ export const badgeSchema = (lang) => {
 
 const filled = (v) => v !== undefined && v !== null && v !== "";
 
-const thresholdToForm = (th) => {
+export const thresholdToForm = (th) => {
   if (!th || typeof th !== "object") return { dir: "above" };
   if (filled(th.state)) return { dir: "state", value: [].concat(th.state).join(", ") };
   if (th.below !== undefined) return { dir: "below", value: String(th.below) };
@@ -204,7 +204,7 @@ const thresholdToForm = (th) => {
 };
 
 /** Form value → threshold: a number, an entity id, or (for "state is") one state or a list. */
-const thresholdFromForm = (dir, value) => {
+export const thresholdFromForm = (dir, value) => {
   if (!filled(value)) return undefined;
   const v = String(value).trim();
   if (dir === "state") {

@@ -193,6 +193,16 @@ export function makeHass({ lang = "de", cpuOff = false, level = 0.62 } = {}) {
     s("cover.garage", "closed", { friendly_name: lang === "de" ? "Garagentor" : "Garage door" }),
     s("button.neustart", "unknown", { friendly_name: lang === "de" ? "Neustart" : "Restart" }),
     s("input_select.modus", "Film", { friendly_name: "Modus" }),
+    // Link buttons with checks: the Störfall switch takes the gateway down, slows the internet and loses the meter.
+    s("sensor.gateway_status", cpuOff ? "down" : "up", { friendly_name: "Gateway" }),
+    s("sensor.internet_ping", cpuOff ? 140 : 18, { friendly_name: "Ping", unit_of_measurement: "ms" }),
+    s("sensor.heizmodus", cpuOff ? "Abwesend" : "Comfort", { friendly_name: "Heizmodus" }),
+    s("binary_sensor.heizung_bereit", "on", { friendly_name: lang === "de" ? "Heizung" : "Heating" }),
+    s("sensor.stromzaehler", cpuOff ? "unavailable" : 640, {
+      friendly_name: lang === "de" ? "Zähler" : "Meter",
+      unit_of_measurement: "W",
+      device_class: "power",
+    }),
     ...Object.entries(MOTION).map(([id, [unit, dc, icon, name, lo, hi, d]]) =>
       s(id, (lo + (hi - lo) * level).toFixed(d), {
         unit_of_measurement: unit,
@@ -468,6 +478,66 @@ const bar = (items, extra = {}) => ({
 });
 const go = (navigation_path) => ({ tap_action: { action: "navigate", navigation_path } });
 const mode = (state, icon, color) => ({ entity: "input_select.modus", state, icon, color });
+
+// Link buttons with checks, once with the band and once with the changed motif, next to real tiles.
+const status = (columns, rows, extra) => [
+  btn(columns, rows, {
+    entity: "sensor.heizmodus",
+    name: "Wohnung",
+    icon: "mdi:sofa",
+    color: "orange",
+    checks: [{ entity: "sensor.heizmodus", hint: { state: "Abwesend" }, text: "Abgesenkt" }],
+    ...go("/haus/heizung"),
+    ...extra,
+  }),
+  btn(columns, rows, {
+    name: "Netzwerk",
+    icon: "mdi:server",
+    color: "purple",
+    checks: [
+      { entity: "sensor.internet_ping", warn: { above: 100 }, text: "Internet langsam" },
+      { entity: "sensor.gateway_status", ok: "up", text: "Gateway offline" },
+    ],
+    ...go("/haus/netzwerk"),
+    ...extra,
+  }),
+  btn(columns, rows, {
+    name: "Keller",
+    icon: "mdi:fire",
+    color: "teal",
+    checks: [{ entity: "binary_sensor.heizung_bereit", ok: "on", text: "Heizung aus" }],
+    ...go("/haus/keller"),
+    ...extra,
+  }),
+  btn(columns, rows, {
+    entity: "sensor.stromzaehler",
+    name: "Strom",
+    icon: "mdi:flash",
+    checks: [{ entity: "sensor.stromzaehler", bad: { below: 1 }, text: "Kein Strom" }],
+    ...go("/haus/strom"),
+    ...extra,
+  }),
+];
+const beside = (rows, type) =>
+  tile("sensor.gateway_cpu", 6, rows, { name: "CPU", warn: { above: 70 }, bad: { above: 90 }, ...type });
+export const STATUS_SECTIONS = [
+  {
+    title: "Status: Meldeband",
+    icon: "mdi:shield-home",
+    cards: [
+      ...status(3, 2, { pulse: true }),
+      status(6, 2, {})[1],
+      beside(2, { bar: { percent: true } }),
+      status(6, 1, {})[1],
+      beside(1, { type: "cards-kit-gauge-tile", layout: "compact" }),
+    ],
+  },
+  {
+    title: "Status: Motivwechsel",
+    icon: "mdi:shield-home",
+    cards: [...status(3, 2, { alert: "motif" }), ...status(6, 2, { alert: "motif" }).filter((_, i) => i % 2)],
+  },
+];
 export const BUTTON_SECTIONS = [
   {
     title: "Schalten",
