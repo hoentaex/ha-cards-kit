@@ -82,7 +82,7 @@ export const stateText = (hass, st, locale, digits) => {
 };
 
 /** The sub line: fixed text, an attribute, another entity's state or the time since the last change. */
-const sublineOf = (config, hass, st, locale, lang, now) => {
+export const sublineOf = (config, hass, st, locale, lang, now) => {
   const s = config.subline;
   if (!s) return "";
   if (typeof s === "string") return s;

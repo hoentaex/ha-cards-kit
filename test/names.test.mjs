@@ -15,7 +15,7 @@ const defined = files.flatMap((f) =>
 test("every element carries the prefix cards-kit-", () => {
   const other = defined.filter((n) => !n.startsWith("cards-kit-")).sort();
   assert.deepEqual(other, ["gauge-tile-card", "kpi-tile-card"]);
-  for (const n of ["kpi-tile", "gauge-tile", "chips", "chip-badge"]) {
+  for (const n of ["kpi-tile", "gauge-tile", "chips", "chip-badge", "button", "button-bar"]) {
     assert.ok(defined.includes(`cards-kit-${n}`), n);
     assert.ok(defined.includes(`cards-kit-${n}-editor`), `${n} editor`);
   }
@@ -24,6 +24,12 @@ test("every element carries the prefix cards-kit-", () => {
 test("the pickers offer only the new names", () => {
   const index = readFileSync(join(src, "index.js"), "utf8");
   const types = [...index.matchAll(/\[\s*"([a-z-]+)",\s*"/g)].map((m) => m[1]);
-  assert.deepEqual(types, ["cards-kit-kpi-tile", "cards-kit-gauge-tile", "cards-kit-chips"]);
+  assert.deepEqual(types, [
+    "cards-kit-kpi-tile",
+    "cards-kit-gauge-tile",
+    "cards-kit-chips",
+    "cards-kit-button",
+    "cards-kit-button-bar",
+  ]);
   assert.match(index, /type: "cards-kit-chip-badge"/);
 });

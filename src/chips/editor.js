@@ -291,8 +291,16 @@ export const badgeFromForm = (d, base = {}) => {
   return out;
 };
 
-/** A small editor element around one ha-form: `toForm` / `fromForm` translate between YAML and the form. */
-class FormEditor extends HTMLElement {
+/**
+ * A small editor element around one ha-form: `toForm` / `fromForm` translate between YAML and the form. The schema is
+ * renewed with the language and when `schemaKey(data)` changes. `toForm` also gets the form's last data, for choices
+ * the config cannot hold yet.
+ */
+export class FormEditor extends HTMLElement {
+  labelFor = labelFor;
+  helperFor = helperFor;
+  schemaKey = () => "";
+
   setConfig(config) {
     this._config = { ...config };
     this._render();
@@ -308,11 +316,12 @@ class FormEditor extends HTMLElement {
     const lang = langOf(this._hass, this._config);
     if (!this._form) {
       this._form = document.createElement("ha-form");
-      this._form.computeLabel = (s) => labelFor(langOf(this._hass, this._config), s.name);
-      this._form.computeHelper = (s) => helperFor(langOf(this._hass, this._config), s.name);
+      this._form.computeLabel = (s) => this.labelFor(langOf(this._hass, this._config), s.name);
+      this._form.computeHelper = (s) => this.helperFor(langOf(this._hass, this._config), s.name);
       this._form.addEventListener("value-changed", (ev) => {
         ev.stopPropagation();
         const { type, ...rest } = this._config;
+        this._last = ev.detail.value;
         this._config = { type, ...this.fromForm(ev.detail.value, rest) };
         this._render();
         this.dispatchEvent(
@@ -322,15 +331,16 @@ class FormEditor extends HTMLElement {
       this.appendChild(this._form);
     }
     this._form.hass = this._hass;
-    const data = this.toForm(this._config);
+    const data = this.toForm(this._config, this._last);
     const key = JSON.stringify(data);
     if (key !== this._dataKey) {
       this._dataKey = key;
       this._form.data = data;
     }
-    if (lang !== this._lang) {
-      this._lang = lang;
-      this._form.schema = this.schema(lang);
+    const schemaKey = `${lang}|${this.schemaKey(data)}`;
+    if (schemaKey !== this._schemaKey) {
+      this._schemaKey = schemaKey;
+      this._form.schema = this.schema(lang, data);
     }
   }
 }

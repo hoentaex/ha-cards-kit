@@ -4,6 +4,8 @@ import "./kpi-tile/kpi-tile-card.js";
 import "./gauge-tile/gauge-tile-card.js";
 import "./chips/chips-card.js";
 import "./chips/chip-badge.js";
+import "./button/button-card.js";
+import "./button/button-bar-card.js";
 
 const VERSION = __VERSION__;
 const DOCS = "https://github.com/hoentaex/ha-cards-kit";
@@ -17,6 +19,8 @@ for (const [type, name, description] of [
     "Chips",
     "A row of small chips: left, center, right or spread; in a section or as the view's header.",
   ],
+  ["cards-kit-button", "Button", "Switches something or leads to a page; optionally only when held for a second."],
+  ["cards-kit-button-bar", "Button Bar", "Several pages, scenes or options in one card, the active one marked."],
 ]) {
   if (!window.customCards.some((c) => c.type === type))
     window.customCards.push({ type, name, description, preview: true, documentationURL: DOCS });

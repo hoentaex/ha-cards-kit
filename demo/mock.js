@@ -184,6 +184,15 @@ export function makeHass({ lang = "de", cpuOff = false, level = 0.62 } = {}) {
       friendly_name: lang === "de" ? "Auto" : "Car",
       icon: "mdi:car-electric",
     }),
+    // Buttons
+    s("light.wohnzimmer", "on", { friendly_name: lang === "de" ? "Wohnzimmer" : "Living room", brightness: 179 }),
+    s("switch.lichterkette", "off", { friendly_name: lang === "de" ? "Lichterkette" : "Fairy lights" }),
+    s("fan.bad", "on", { friendly_name: lang === "de" ? "Lüfter" : "Fan", percentage: 66 }),
+    s("switch.sauger", cpuOff ? "unavailable" : "off", { friendly_name: lang === "de" ? "Sauger" : "Vacuum" }),
+    s("sensor.vorlauf", 42, { friendly_name: "Heizung", unit_of_measurement: "°C", device_class: "temperature" }),
+    s("cover.garage", "closed", { friendly_name: lang === "de" ? "Garagentor" : "Garage door" }),
+    s("button.neustart", "unknown", { friendly_name: lang === "de" ? "Neustart" : "Restart" }),
+    s("input_select.modus", "Film", { friendly_name: "Modus" }),
     ...Object.entries(MOTION).map(([id, [unit, dc, icon, name, lo, hi, d]]) =>
       s(id, (lo + (hi - lo) * level).toFixed(d), {
         unit_of_measurement: unit,
@@ -207,7 +216,7 @@ export function makeHass({ lang = "de", cpuOff = false, level = 0.62 } = {}) {
       // On/off as Home Assistant words them (a window is open or closed).
       const win = st.attributes?.device_class === "window";
       const words = {
-        de: { on: win ? "offen" : "an", off: win ? "geschlossen" : "aus" },
+        de: { on: win ? "offen" : "an", off: win ? "geschlossen" : "aus", closed: "geschlossen" },
         en: { on: win ? "open" : "on", off: win ? "closed" : "off" },
       };
       return words[lang]?.[st.state] ?? st.state;
@@ -445,6 +454,75 @@ export const CHIP_SECTIONS = [
         pulse: true,
       },
       { type: "cards-kit-chip-badge", entity: "lock.haustuer", show_state: false },
+    ],
+  },
+];
+
+// Buttons: switches, links next to a KPI tile (same type scale), bars and buttons that must be held.
+const btn = (columns, rows, config) => ({ type: "cards-kit-button", grid_options: { columns, rows }, ...config });
+const bar = (items, extra = {}) => ({
+  type: "cards-kit-button-bar",
+  items,
+  grid_options: { columns: 12, rows: 1 },
+  ...extra,
+});
+const go = (navigation_path) => ({ tap_action: { action: "navigate", navigation_path } });
+const mode = (state, icon, color) => ({ entity: "input_select.modus", state, icon, color });
+export const BUTTON_SECTIONS = [
+  {
+    title: "Schalten",
+    icon: "mdi:flash",
+    cards: [
+      btn(3, 2, { entity: "light.wohnzimmer", icon: "mdi:sofa" }),
+      btn(3, 2, { entity: "switch.lichterkette", icon: "mdi:string-lights", color: "orange" }),
+      btn(3, 2, { entity: "fan.bad", icon: "mdi:fan", color: "teal", active: "icon" }),
+      btn(3, 2, { entity: "switch.sauger", icon: "mdi:robot-vacuum", color: "blue" }),
+    ],
+  },
+  {
+    title: "Verlinken",
+    icon: "mdi:view-dashboard",
+    cards: [
+      tile("sensor.hausverbrauch", 6, 2, { name: "Verbrauch", subline: "KPI-Kachel", color: "teal" }),
+      btn(6, 2, {
+        entity: "sensor.pv_leistung",
+        name: "Energie",
+        icon: "mdi:flash",
+        digits: 1,
+        subline: "vom Dach",
+        ...go("/haus/energie"),
+      }),
+      btn(6, 2, {
+        entity: "sensor.vorlauf",
+        icon: "mdi:fire",
+        color: "orange",
+        subline: "Vorlauf",
+        ...go("/haus/heizung"),
+      }),
+      btn(6, 2, { name: "Kameras", icon: "mdi:cctv", color: "teal", ...go("/haus/kameras") }),
+      tile("sensor.netzbezug_heute", 6, 1, { name: "KPI-Kachel", color: "blue" }),
+      btn(6, 1, { entity: "sensor.pve_vms", name: "Server", unit: "VMs", color: "purple", ...go("/haus/server") }),
+    ],
+  },
+  {
+    title: "Leisten und Halten",
+    icon: "mdi:view-dashboard",
+    cards: [
+      bar([
+        mode("Tag", "mdi:white-balance-sunny", "amber"),
+        mode("Kochen", "mdi:silverware-fork-knife", "orange"),
+        mode("Film", "mdi:movie-open", "purple"),
+        mode("Nacht", "mdi:weather-night", "indigo"),
+      ]),
+      bar([
+        { name: "Start", icon: "mdi:home", ...go("/demo") },
+        { name: "Energie", icon: "mdi:flash", ...go("/haus/energie") },
+        { name: "Heizung", icon: "mdi:fire", ...go("/haus/heizung") },
+        { name: "Heizöl", icon: "mdi:storage-tank", ...go("/haus/heizoel") },
+        { name: "Server", icon: "mdi:server", ...go("/haus/server") },
+      ]),
+      btn(6, 1, { entity: "cover.garage", icon: "mdi:garage", color: "amber", hold: true }),
+      btn(6, 1, { entity: "button.neustart", icon: "mdi:restart", color: "red", hold: true }),
     ],
   },
 ];

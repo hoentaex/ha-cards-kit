@@ -11,7 +11,7 @@
         --secondary-background-color: #e6e9ef; --divider-color: #ccd0da; --primary-color: #8839ef;
         --warning-color: #df8e1d; --error-color: #d20f39; --disabled-color: #9ca0b0;
         --amber-color: #df8e1d; --orange-color: #fe640b; --deep-orange-color: #e64553; --teal-color: #179299; --green-color: #40a02b;
-        --purple-color: #8839ef; --blue-color: #1e66f5; --light-blue-color: #209fb5; --indigo-color: #7287fd; --blue-grey-color: #6c6f85;
+        --purple-color: #8839ef; --red-color: #d20f39; --blue-color: #1e66f5; --light-blue-color: #209fb5; --indigo-color: #7287fd; --blue-grey-color: #6c6f85;
         background: #dce0e8;
       }
       .dark {
@@ -19,7 +19,7 @@
         --secondary-background-color: #181825; --divider-color: #313244; --primary-color: #cba6f7;
         --warning-color: #f9e2af; --error-color: #f38ba8; --disabled-color: #6c7086;
         --amber-color: #f9e2af; --orange-color: #fab387; --deep-orange-color: #eba0ac; --teal-color: #94e2d5; --green-color: #a6e3a1;
-        --purple-color: #cba6f7; --blue-color: #89b4fa; --light-blue-color: #74c7ec; --indigo-color: #b4befe; --blue-grey-color: #9399b2;
+        --purple-color: #cba6f7; --red-color: #f38ba8; --blue-color: #89b4fa; --light-blue-color: #74c7ec; --indigo-color: #b4befe; --blue-grey-color: #9399b2;
         background: #11111b;
       }
       body { margin: 0; font-family: Roboto, Inter, system-ui, sans-serif; }
@@ -53,7 +53,7 @@
     </div>
     <script type="module">
       import { MDI } from "./icons.js";
-      import { CHIP_SECTIONS, GAUGE_SECTIONS, makeHass, MOTION_SECTIONS, SECTIONS } from "./mock.js";
+      import { BUTTON_SECTIONS, CHIP_SECTIONS, GAUGE_SECTIONS, makeHass, MOTION_SECTIONS, SECTIONS } from "./mock.js";
 
       // Stand-ins for Home Assistant's ha-card and ha-state-icon.
       customElements.define(
@@ -77,6 +77,12 @@
           _draw() { this.innerHTML = svg(this._icon || this._st?.attributes?.icon); }
         },
       );
+      customElements.define(
+        "ha-icon",
+        class extends HTMLElement {
+          set icon(v) { this.innerHTML = svg(v); }
+        },
+      );
       await import("../dist/ha-cards-kit.js");
 
       const q = new URLSearchParams(location.search);
@@ -85,7 +91,7 @@
       $("cpuOff").checked = q.get("cpuOff") === "1";
       const cards = [];
       for (const theme of ["light", "dark"]) {
-        for (const [group, list] of [["kpi", SECTIONS], ["gauge", GAUGE_SECTIONS], ["motion", MOTION_SECTIONS]]) {
+        for (const [group, list] of [["kpi", SECTIONS], ["gauge", GAUGE_SECTIONS], ["motion", MOTION_SECTIONS], ["buttons", BUTTON_SECTIONS]]) {
         const box = document.createElement("div");
         box.className = "group";
         box.dataset.group = group;

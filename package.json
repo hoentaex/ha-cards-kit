@@ -1,7 +1,7 @@
 {
   "name": "ha-cards-kit",
-  "version": "0.5.1",
-  "description": "Small single-purpose Lovelace cards for Home Assistant in one bundle: KPI tile, gauge tile and chips.",
+  "version": "0.6.0",
+  "description": "Small single-purpose Lovelace cards for Home Assistant in one bundle: KPI tile, gauge tile, chips and buttons.",
   "private": true,
   "type": "module",
   "scripts": {

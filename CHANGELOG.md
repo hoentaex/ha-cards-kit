@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0 (2026-12-30)
+
+- **`custom:cards-kit-button`**: one button as one card, for what Home Assistant's own tile card does not cover:
+  - **Look `switch`:** the whole tile is the switch; on = full color (`active: icon`: only the icon). Shows a light's
+    brightness or a fan's speed.
+  - **Look `link`:** leads to a page and shows a live value of it, with a large motif from 2 rows and an arrow at
+    1 row. Taken by itself when the tap action is `navigate` or `url`.
+  - **`hold: true`:** only runs after being held for a second, the color runs through meanwhile.
+  - Same structure and font sizes as the KPI tile. Locks, covers and valves only toggle by default together with
+    `hold`, else a tap opens the details.
+- **`custom:cards-kit-button-bar`**: several pages, options of a select helper, scenes or switches in one card; a marker
+  glides to the active one.
+- Editors for both, demo section, screenshots and 11 new tests. The kit can now switch things; before it only read.
+
 ## 0.5.1 (2026-12-21)
 
 - **Unique names:** every card now carries the prefix `cards-kit-`, so it cannot clash with cards of other projects:

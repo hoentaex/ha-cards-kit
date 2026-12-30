@@ -102,7 +102,7 @@ export const hitsChip = (hass, th, num, state) => {
 };
 
 /** The value of a chip: the temperature for a weather entity, else the state as the tile shows it. */
-const chipValue = (hass, st, locale, digits) => {
+export const chipValue = (hass, st, locale, digits) => {
   if (domainOf(st) === "weather" && Number.isFinite(Number(st.attributes?.temperature))) {
     const t = { ...st, state: String(st.attributes.temperature), attributes: {} };
     const v = stateText(hass, t, locale, digits);

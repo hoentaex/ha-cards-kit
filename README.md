@@ -21,6 +21,8 @@ Kleine Karten mit genau einer Aufgabe, alle in **einer** Datei:
 - **[Animation](#animation-beide-kacheln):** auf Wunsch sanfte Bewegung für beide, Standard ist aus.
 - **[Chips](#chips-customcards-kit-chips-und-customcards-kit-chip-badge):** kleine Pillen in einer Reihe oder einzeln in der
   Badge-Zeile.
+- **[Buttons](#buttons-customcards-kit-button-und-customcards-kit-button-bar):** schalten, auf Seiten verlinken oder mehrere
+  Ziele in einer Leiste.
 
 Alles lässt sich im grafischen Editor einstellen, auf Deutsch und Englisch. Look und Farben passen zu den
 Schwesterkarten
@@ -32,7 +34,7 @@ Schwesterkarten
 > [!WARNING]
 > **Privates Hobbyprojekt.** Die Karten sind für meine eigene Installation entstanden und werden in der Freizeit
 > gepflegt. Es gibt keine Gewährleistung und keinen Support: **Die Nutzung erfolgt auf eigene Gefahr.**
-> Die Karten lesen nur Zustände aus Home Assistant – sie schalten nichts.
+> Kacheln und Chips zeigen Zustände an; geschaltet wird nur über Buttons und selbst eingestellte Aktionen.
 
 ### Installation
 
@@ -331,6 +333,82 @@ badges:
     pulse: true
 ```
 
+### Buttons (`custom:cards-kit-button` und `custom:cards-kit-button-bar`)
+
+Zum Schalten und zum Verlinken, dort, wo die Kachel-Karte von Home Assistant nicht reicht. Aufbau und Schriftgrößen
+sind die der KPI-Kachel: Name klein, Wert groß.
+
+| Hell | Dunkel |
+|---|---|
+| <img src="screenshots/buttons-light.png" alt="Buttons" width="420"> | <img src="screenshots/buttons-dark.png" alt="Buttons" width="420"> |
+
+- **Schalter** (`look: switch`): Die ganze Kachel schaltet. An = volle Farbe, mit `active: icon` nur das Icon. Bei
+  Licht steht die Helligkeit, bei Lüftern die Stufe in %.
+- **Link** (`look: link`): führt auf eine Seite und zeigt einen Wert davon. Ab 2 Reihen mit großem Motiv, bei 1 Reihe
+  mit Pfeil. Ohne Wert rückt der Name an dessen Platz.
+- **Halten** (`hold: true`): löst erst nach 1 Sekunde aus, die Farbe läuft dabei durch. Kurzes Tippen zeigt nur den
+  Hinweis.
+- **Leiste** (`cards-kit-button-bar`): mehrere Einträge in einer Karte, die Markierung gleitet zum aktiven.
+
+**Button:**
+
+| Option | Standard | Bedeutung |
+|---|---|---|
+| `look` | automatisch | `switch` oder `link`; ohne Angabe `link` bei einer Aktion `navigate` oder `url` |
+| `entity` | – | beim Link optional, für den Wert |
+| `name`, `icon`, `color` | aus der Entity | Farbname oder CSS |
+| `active` | `fill` | Schalter an: `fill` (volle Farbe) oder `icon` |
+| `hold` | `false` | nur durch 1 Sekunde Halten auslösen |
+| `show_state` | `true` | `false`: ohne Wert, nur der Name |
+| `unit`, `digits` | aus der Entity | Einheit und Nachkommastellen |
+| `subline` | – | nur Link ab 2 Reihen, wie bei der KPI-Kachel |
+| `tap_action` | siehe unten | jede Aktion von Home Assistant |
+
+Ohne `tap_action` schaltet ein Schalter um (Licht, Schalter, Lüfter, Szene, Skript, Taste …). **Schlösser, Rollläden,
+Tore und Ventile** schalten so nur zusammen mit `hold: true`, sonst öffnet Tippen die Details.
+
+**Leiste:** `color` und die Liste `items`. Ein Eintrag hat `name`, `icon`, `color`, `entity`, `state`, `tap_action`:
+
+| Eintrag | Einstellung | Markiert, wenn |
+|---|---|---|
+| Seite | `tap_action` mit `navigate` | die Seite offen ist (oder eine andere Ansicht desselben Dashboards, die nicht in der Leiste steht) |
+| Option | `entity: input_select.…` und `state` | sie gewählt ist; Tippen wählt sie |
+| Szene | `entity: scene.…` | sie die zuletzt benutzte der Leiste ist, auch wenn danach etwas verstellt wurde |
+| Schalter | `entity` | er an ist |
+
+```yaml
+# Schalter
+type: custom:cards-kit-button
+entity: light.wohnzimmer
+icon: mdi:sofa
+
+# Link mit Wert der Zielseite
+type: custom:cards-kit-button
+entity: sensor.vorlauf
+name: Heizung
+icon: mdi:fire
+subline: Vorlauf
+tap_action: { action: navigate, navigation_path: /haus/heizung }
+
+# Garagentor, nur durch Halten
+type: custom:cards-kit-button
+entity: cover.garage
+hold: true
+
+# Leiste
+type: custom:cards-kit-button-bar
+color: purple
+items:
+  - name: Start
+    icon: mdi:home
+    tap_action: { action: navigate, navigation_path: /haus/start }
+  - entity: input_select.modus
+    state: Film
+    icon: mdi:movie-open
+  - entity: scene.nacht
+    icon: mdi:weather-night
+```
+
 ### Wenn etwas fehlt
 
 | Symptom | Ursache |
@@ -345,7 +423,8 @@ badges:
 | Chip fehlt | `show: active` und die Entity ist aus, oder `show: alert` ohne Warnung |
 | Chip-Karte ganz weg | alle Chips sind gerade versteckt (`show`) |
 | „Abstand“ wirkt nicht | er wirkt nur bei Ausrichtung Links |
-| Chips-Liste im Editor als YAML | Home Assistant älter als 2025.7 |
+| Liste der Chips oder der Leiste im Editor als YAML | Home Assistant älter als 2025.7 |
+| Button öffnet Details, statt zu schalten | Schloss, Rollladen oder Tor ohne `hold: true` |
 
 ---
 
@@ -357,13 +436,15 @@ Small single-purpose cards, all in **one** file:
 - **[Gauge tile](#gauge-tile-customcards-kit-gauge-tile):** one value as an open arc, normal or compact.
 - **[Animation](#animation-both-tiles):** optional soft motion for both, off by default.
 - **[Chips](#chips-customcards-kit-chips-and-customcards-kit-chip-badge):** small pills in a row, or single ones in the badge row.
+- **[Buttons](#buttons-customcards-kit-button-and-customcards-kit-button-bar):** switch, link to pages, or several targets in one bar.
 
 Everything can be set in the visual editor, in English and German. Look and colors match the sibling cards linked
 above.
 
 > [!WARNING]
 > **Private hobby project**, built for my own installation and maintained in spare time, without warranty or
-> support: **use at your own risk.** The cards only read states – they never switch anything.
+> support: **use at your own risk.** Tiles and chips show states; only buttons and actions
+> you set yourself switch anything.
 
 ### Installation
 
@@ -639,6 +720,81 @@ badges:
     pulse: true
 ```
 
+### Buttons (`custom:cards-kit-button` and `custom:cards-kit-button-bar`)
+
+For switching and linking where Home Assistant's tile card is not enough. Structure and font sizes are those of the KPI
+tile: small name, large value.
+
+| Light | Dark |
+|---|---|
+| <img src="screenshots/buttons-light.png" alt="Buttons" width="420"> | <img src="screenshots/buttons-dark.png" alt="Buttons" width="420"> |
+
+- **Switch** (`look: switch`): the whole tile switches. On = full color, with `active: icon` only the icon. Lights show
+  their brightness, fans their speed in %.
+- **Link** (`look: link`): leads to a page and shows a value of it. A large motif from 2 rows, an arrow at 1 row.
+  Without a value the name takes its place.
+- **Hold** (`hold: true`): only runs after 1 second, the color runs through meanwhile. A short tap just shows the hint.
+- **Bar** (`cards-kit-button-bar`): several entries in one card, the marker glides to the active one.
+
+**Button:**
+
+| Option | Default | Meaning |
+|---|---|---|
+| `look` | automatic | `switch` or `link`; if not set, `link` for a `navigate` or `url` action |
+| `entity` | – | optional for a link, for its value |
+| `name`, `icon`, `color` | from the entity | color name or CSS |
+| `active` | `fill` | switch when on: `fill` (full color) or `icon` |
+| `hold` | `false` | only run by holding for 1 second |
+| `show_state` | `true` | `false`: no value, the name only |
+| `unit`, `digits` | from the entity | unit and decimals |
+| `subline` | – | link from 2 rows only, as on the KPI tile |
+| `tap_action` | see below | any Home Assistant action |
+
+Without `tap_action` a switch toggles (light, switch, fan, scene, script, button …). **Locks, covers and valves** only
+do so together with `hold: true`, else a tap opens the details.
+
+**Bar:** `color` and the list `items`. An entry has `name`, `icon`, `color`, `entity`, `state`, `tap_action`:
+
+| Entry | Setting | Marked when |
+|---|---|---|
+| Page | `tap_action` with `navigate` | the page is open (or another view of that dashboard that is not in the bar) |
+| Option | `entity: input_select.…` and `state` | it is selected; a tap selects it |
+| Scene | `entity: scene.…` | it was used last of those in the bar, even if something changed since |
+| Switch | `entity` | it is on |
+
+```yaml
+# Switch
+type: custom:cards-kit-button
+entity: light.living_room
+icon: mdi:sofa
+
+# Link with a value of the page
+type: custom:cards-kit-button
+entity: sensor.flow_temperature
+name: Heating
+icon: mdi:fire
+subline: Flow
+tap_action: { action: navigate, navigation_path: /home/heating }
+
+# Garage door, only by holding
+type: custom:cards-kit-button
+entity: cover.garage_door
+hold: true
+
+# Bar
+type: custom:cards-kit-button-bar
+color: purple
+items:
+  - name: Home
+    icon: mdi:home
+    tap_action: { action: navigate, navigation_path: /home/start }
+  - entity: input_select.mode
+    state: Movie
+    icon: mdi:movie-open
+  - entity: scene.night
+    icon: mdi:weather-night
+```
+
 ### If something is missing
 
 | Symptom | Cause |
@@ -653,7 +809,8 @@ badges:
 | A chip is missing | `show: active` and the entity is off, or `show: alert` without a warning |
 | The chips card is gone | every chip is hidden right now (`show`) |
 | The spacer does nothing | it only works at alignment left |
-| The chip list in the editor is YAML | Home Assistant older than 2025.7 |
+| The list of the chips or the bar in the editor is YAML | Home Assistant older than 2025.7 |
+| A button opens the details instead of switching | a lock or cover without `hold: true` |
 
 ---
 
