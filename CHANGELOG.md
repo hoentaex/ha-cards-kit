@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 (2026-12-30)
+
+- **Easier to find:** in the card and badge pickers every name now starts with "Cards Kit" (e.g. "Cards Kit Button"), so the
+  kit's cards stand together and one search shows them all. The types in the YAML stay the same.
+
 ## 0.7.0 (2026-12-30)
 
 - **Buttons with checks:** a link button can show whether all is well behind it. `checks` is a list of entities with what

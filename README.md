@@ -49,6 +49,8 @@ Typ **Dashboard** → *Cards Kit* installieren → Browser neu laden.
 nach `/config/www/` kopieren, unter **Einstellungen → Dashboards → ⋮ → Ressourcen** `/local/ha-cards-kit.js` als
 **JavaScript-Modul** eintragen, Browser neu laden.
 
+In der Karten- und Badge-Auswahl beginnen alle Namen mit „Cards Kit“; danach suchen zeigt das ganze Kit.
+
 Benötigt Home Assistant 2024.11 oder neuer. Was sich je Version geändert hat, steht im [Changelog](CHANGELOG.md).
 
 Alle Karten heißen seit v0.5.1 `cards-kit-…`, damit sie nicht mit Karten anderer Projekte zusammenstoßen. Die alten
@@ -502,6 +504,8 @@ or by hand: **Marketplace → ⋮ → Custom repositories** → `https://github.
 **Manually:** copy `ha-cards-kit.js` from the [latest release](https://github.com/hoentaex/ha-cards-kit/releases/latest)
 to `/config/www/`, add `/local/ha-cards-kit.js` as a **JavaScript module** under **Settings → Dashboards → ⋮ →
 Resources**, reload the browser.
+
+In the card and badge pickers every name starts with "Cards Kit"; search for it to see the whole kit.
 
 Needs Home Assistant 2024.11 or newer. The [changelog](CHANGELOG.md) lists what changed in each version.
 

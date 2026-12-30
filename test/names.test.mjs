@@ -33,3 +33,17 @@ test("the pickers offer only the new names", () => {
   ]);
   assert.match(index, /type: "cards-kit-chip-badge"/);
 });
+
+test("every picker name starts with Cards Kit", async () => {
+  globalThis.window = {};
+  globalThis.HTMLElement ??= class {};
+  globalThis.customElements ??= { get: () => undefined, define: () => {} };
+  globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
+  globalThis.document ??= { addEventListener() {}, createElement: () => ({}) };
+  globalThis.__VERSION__ = "test";
+  await import("../src/index.js");
+  const names = [...window.customCards, ...window.customBadges].map((c) => c.name);
+  assert.equal(names.length, 6);
+  for (const n of names) assert.match(n, /^Cards Kit \S/);
+  assert.equal(new Set(names).size, names.length);
+});
